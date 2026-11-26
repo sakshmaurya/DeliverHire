@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 64" fill="none">
+  <defs>
+    <linearGradient id="iconBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+  </defs>
+
+  <!-- Modern Unified Emblem (Briefcase + Career Growth Arrow) -->
+  <g transform="translate(6, 7)">
+    <!-- Rounded Emblem Base -->
+    <rect width="48" height="48" rx="14" fill="url(#iconBlueGrad)" />
+    
+    <!-- Briefcase Handle -->
+    <path d="M19 16V13.5C19 12.1193 20.1193 11 21.5 11H26.5C27.8807 11 29 12.1193 29 13.5V16" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" />
+    <!-- Briefcase Base -->
+    <rect x="12" y="16" width="24" height="19" rx="4" fill="#FFFFFF" fill-opacity="0.22" stroke="#FFFFFF" stroke-width="2" />
+    
+    <!-- Upward Growth / Career Arrow inside Briefcase -->
+    <path d="M24 28V20M24 20L20.5 23.5M24 20L27.5 23.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    
+    <!-- Verified Emerald Indicator Dot -->
+    <circle cx="40" cy="8" r="5" fill="#10B981" stroke="#FFFFFF" stroke-width="2" />
+  </g>
+
+  <!-- Single Unified Professional Wordmark -->
+  <g transform="translate(66, 12)">
+    <text x="0" y="25" font-family="'Plus Jakarta Sans', 'Inter', -apple-system, system-ui, sans-serif" font-weight="900" font-size="26" fill="#0F172A" letter-spacing="-0.5">
+      Lokal <tspan fill="#2563EB">Rozgar</tspan>
+    </text>
+    
+    <!-- Prominent, Clear, Large Tagline (Royal Sapphire Blue) -->
+    <text x="1" y="44" font-family="'Plus Jakarta Sans', 'Inter', -apple-system, system-ui, sans-serif" font-weight="800" font-size="11.5" fill="#2563EB" letter-spacing="1.2">
+      INDIA'S VERIFIED HIRING NETWORK
+    </text>
+  </g>
+</svg>
