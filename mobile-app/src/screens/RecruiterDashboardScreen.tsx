@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { Logo } from '../components/Logo';
+import { HelpSupportModal } from './HelpSupportModal';
 import {
   ArrowLeft,
   Menu,
@@ -226,6 +227,11 @@ export const RecruiterDashboardScreen: React.FC = () => {
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [selectedPostCount, setSelectedPostCount] = useState<number>(1);
+  const [activePlanIndex, setActivePlanIndex] = useState<number>(0);
+  const [swipeStartX, setSwipeStartX] = useState<number | null>(null);
+  const [isHelpOpen, setIsHelpOpen] = useState<boolean>(false);
+  const [checkoutPlan, setCheckoutPlan] = useState<PlanItem | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<'upi' | 'card' | 'netbanking'>('upi');
   const [reachScope, setReachScope] = useState<'district' | 'state'>('district');
   const [jobFilterTab, setJobFilterTab] = useState<'all' | 'active' | 'expired'>('all');
   const [activePlan, setActivePlan] = useState<string | null>(null);
@@ -236,8 +242,41 @@ export const RecruiterDashboardScreen: React.FC = () => {
   );
 
   const handleBuyPlan = (plan: PlanItem) => {
-    setActivePlan(plan.name);
-    alert(`🎉 Success! ${plan.name} Plan purchased successfully.`);
+    setCheckoutPlan(plan);
+  };
+
+  const handleConfirmPayment = () => {
+    if (!checkoutPlan) return;
+    const rzpKey = (import.meta as any).env?.VITE_RAZORPAY_KEY_ID || 'rzp_test_YourKeyHere';
+    const RazorpaySDK = (window as any).Razorpay;
+    const numericAmount = parseInt(checkoutPlan.price.replace(/[^0-9]/g, ''), 10) || 1499;
+    const totalWithGst = Math.round(numericAmount * 1.18);
+
+    const finalize = () => {
+      setActivePlan(checkoutPlan.name);
+      setCheckoutPlan(null);
+      alert(`🎉 Payment Successful! ${checkoutPlan.name} Plan activated.`);
+    };
+
+    if (RazorpaySDK && rzpKey !== 'rzp_test_YourKeyHere') {
+      const rzp = new RazorpaySDK({
+        key: rzpKey,
+        amount: totalWithGst * 100,
+        currency: 'INR',
+        name: 'DeliverHire',
+        description: `${checkoutPlan.name} Plan (Mumbai)`,
+        prefill: {
+          name: userProfile.name || 'DeliverHire Employer',
+          contact: userProfile.phone || '',
+        },
+        theme: { color: '#F97316' },
+        handler: () => finalize(),
+      });
+      rzp.open();
+      return;
+    }
+
+    finalize();
   };
 
   const handleSupportClick = () => {
@@ -266,18 +305,10 @@ export const RecruiterDashboardScreen: React.FC = () => {
         <View style={styles.headerRight}>
           <TouchableOpacity
             style={styles.headerPostBtn}
-            onPress={() => setCurrentStep('post_job')}
+            onPress={() => setCurrentStep('employer_full_dashboard')}
             activeOpacity={0.85}
           >
-            <Text style={styles.headerPostText}>Post a job →</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => setIsDrawerOpen(true)}
-            style={styles.hamburgerBtn}
-            activeOpacity={0.7}
-          >
-            <Menu size={24} color="#0F172A" />
+            <Text style={styles.headerPostText}>Dashboard →</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -445,67 +476,139 @@ export const RecruiterDashboardScreen: React.FC = () => {
             </View>
           </View>
         ) : (
-          /* 1, 2, 3 Postings Horizontal Carousel matching Website */
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.plansCarousel}
-            contentContainerStyle={styles.plansCarouselContent}
-          >
-            {(PRICING_BY_POSTINGS[selectedPostCount] || PRICING_BY_POSTINGS[1]).map((plan) => (
-              <View key={plan.id} style={[styles.planCard, plan.isPopular ? styles.planCardPopular : null]}>
-                {plan.isPopular && (
-                  <View style={styles.popularBadge}>
-                    <Text style={styles.popularBadgeText}>MOST POPULAR</Text>
-                  </View>
-                )}
+          /* 1, 2, 3 Postings Stacked Swipeable Card Deck */
+          (() => {
+            const currentPlans = PRICING_BY_POSTINGS[selectedPostCount] || PRICING_BY_POSTINGS[1];
+            const safeIndex = Math.min(activePlanIndex, currentPlans.length - 1);
 
-                <Text style={styles.planCardName}>{plan.name}</Text>
+            const handleSwipeEnd = (endX: number) => {
+              if (swipeStartX === null) return;
+              const diff = swipeStartX - endX;
+              if (diff > 40 && safeIndex < currentPlans.length - 1) {
+                setActivePlanIndex(safeIndex + 1);
+              } else if (diff < -40 && safeIndex > 0) {
+                setActivePlanIndex(safeIndex - 1);
+              }
+              setSwipeStartX(null);
+            };
 
-                {/* Price row */}
-                <View style={styles.priceRow}>
-                  <Text style={styles.planPrice}>{plan.price}</Text>
-                  <Text style={styles.planOriginalPrice}>{plan.originalPrice}</Text>
-                  <View style={styles.discountBadge}>
-                    <Text style={styles.discountText}>{plan.discount}</Text>
+            return (
+              <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 }}>
+                {/* Plan Switcher / Swipe Indicator Pills */}
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+                  <View style={{ flexDirection: 'row', gap: 6 }}>
+                    {currentPlans.map((p, i) => (
+                      <TouchableOpacity
+                        key={p.id}
+                        onPress={() => setActivePlanIndex(i)}
+                        style={{
+                          paddingHorizontal: 12,
+                          paddingVertical: 6,
+                          borderRadius: 999,
+                          backgroundColor: safeIndex === i ? '#F97316' : '#F1F5F9',
+                        }}
+                      >
+                        <Text style={{ fontSize: 12, fontWeight: '700', color: safeIndex === i ? '#FFFFFF' : '#475569' }}>
+                          {p.name.split(' ')[0]}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
                   </View>
+                  <Text style={{ fontSize: 11, color: '#64748B', fontWeight: '600' }}>
+                    ← Swipe cards →
+                  </Text>
                 </View>
 
-                {/* Buy Plan CTA */}
-                <TouchableOpacity
-                  style={[styles.buyPlanBtn, plan.isPopular ? styles.buyPlanBtnPopular : null]}
-                  onPress={() => handleBuyPlan(plan)}
-                  activeOpacity={0.85}
+                {/* Stacked Card Deck */}
+                <View
+                  style={{ position: 'relative', minHeight: 455, paddingTop: 16 }}
+                  onTouchStart={(e: any) => setSwipeStartX(e.nativeEvent.touches[0].pageX)}
+                  onTouchEnd={(e: any) => handleSwipeEnd(e.nativeEvent.changedTouches[0].pageX)}
+                  onMouseDown={(e: any) => setSwipeStartX(e.clientX)}
+                  onMouseUp={(e: any) => handleSwipeEnd(e.clientX)}
                 >
-                  <Text style={[styles.buyPlanText, plan.isPopular ? styles.buyPlanTextPopular : null]}>
-                    {plan.buttonLabel}
-                  </Text>
-                </TouchableOpacity>
-
-                {/* Features List */}
-                <View style={styles.featuresList}>
-                  {plan.features.map((feat, idx) => (
-                    <View key={idx} style={styles.featureItemRow}>
-                      {feat.included ? (
-                        <Check size={14} color="#16A34A" strokeWidth={2.5} style={{ marginTop: 2, flexShrink: 0 }} />
-                      ) : (
-                        <X size={14} color="#EF4444" strokeWidth={2.5} style={{ marginTop: 2, flexShrink: 0 }} />
-                      )}
-                      <Text
+                  {currentPlans.slice(0, safeIndex + 1).map((plan, idx) => {
+                    const isTop = idx === safeIndex;
+                    const offset = (safeIndex - idx) * 8;
+                    return (
+                      <View
+                        key={plan.id}
                         style={[
-                          styles.featureItemText,
-                          !feat.included ? styles.featureItemDisabled : null,
+                          styles.planCard,
+                          plan.isPopular ? styles.planCardPopular : null,
+                          {
+                            position: idx === 0 ? 'relative' : 'absolute',
+                            top: idx === 0 ? 0 : 16 - offset * 0.5,
+                            left: 0,
+                            right: 0,
+                            width: '100%',
+                            zIndex: idx + 1,
+                            transform: [{ scale: isTop ? 1 : 0.97 }],
+                            opacity: isTop ? 1 : 0.85,
+                            shadowColor: '#0F172A',
+                            shadowOffset: { width: 0, height: 6 },
+                            shadowOpacity: isTop ? 0.12 : 0.04,
+                            shadowRadius: 12,
+                            elevation: isTop ? 6 : 2,
+                          },
                         ]}
-                        numberOfLines={2}
                       >
-                        {feat.text}
-                      </Text>
-                    </View>
-                  ))}
+                        {plan.isPopular && (
+                          <View style={[styles.popularBadge, { top: -12, zIndex: 20 }]}>
+                            <Text style={styles.popularBadgeText}>MOST POPULAR</Text>
+                          </View>
+                        )}
+
+                        <Text style={styles.planCardName}>{plan.name}</Text>
+
+                        {/* Price row */}
+                        <View style={styles.priceRow}>
+                          <Text style={styles.planPrice}>{plan.price}</Text>
+                          <Text style={styles.planOriginalPrice}>{plan.originalPrice}</Text>
+                          <View style={styles.discountBadge}>
+                            <Text style={styles.discountText}>{plan.discount}</Text>
+                          </View>
+                        </View>
+
+                        {/* Buy Plan CTA */}
+                        <TouchableOpacity
+                          style={[styles.buyPlanBtn, plan.isPopular ? styles.buyPlanBtnPopular : null]}
+                          onPress={() => handleBuyPlan(plan)}
+                          activeOpacity={0.85}
+                        >
+                          <Text style={[styles.buyPlanText, plan.isPopular ? styles.buyPlanTextPopular : null]}>
+                            {plan.buttonLabel}
+                          </Text>
+                        </TouchableOpacity>
+
+                        {/* Features List */}
+                        <View style={styles.featuresList}>
+                          {plan.features.map((feat, fIdx) => (
+                            <View key={fIdx} style={styles.featureItemRow}>
+                              {feat.included ? (
+                                <Check size={14} color="#16A34A" strokeWidth={2.5} style={{ marginTop: 2, flexShrink: 0 }} />
+                              ) : (
+                                <X size={14} color="#EF4444" strokeWidth={2.5} style={{ marginTop: 2, flexShrink: 0 }} />
+                              )}
+                              <Text
+                                style={[
+                                  styles.featureItemText,
+                                  !feat.included ? styles.featureItemDisabled : null,
+                                ]}
+                                numberOfLines={2}
+                              >
+                                {feat.text}
+                              </Text>
+                            </View>
+                          ))}
+                        </View>
+                      </View>
+                    );
+                  })}
                 </View>
               </View>
-            ))}
-          </ScrollView>
+            );
+          })()
         )}
 
         {/* Plan footnotes */}
@@ -621,7 +724,7 @@ export const RecruiterDashboardScreen: React.FC = () => {
       {/* Floating Help and Support Avatar Pill */}
       <TouchableOpacity
         style={styles.floatingHelpPill}
-        onPress={handleSupportClick}
+        onPress={() => setIsHelpOpen(true)}
         activeOpacity={0.85}
       >
         <View style={styles.helpAvatar}>
@@ -632,6 +735,76 @@ export const RecruiterDashboardScreen: React.FC = () => {
           <Text style={styles.helpSub}>How can we help you?</Text>
         </View>
       </TouchableOpacity>
+
+      <HelpSupportModal
+        visible={isHelpOpen}
+        onClose={() => setIsHelpOpen(false)}
+      />
+
+      {/* Payment Gateway Checkout Modal */}
+      <Modal visible={!!checkoutPlan} transparent animationType="slide" onRequestClose={() => setCheckoutPlan(null)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.55)', justifyContent: 'flex-end' }}>
+          <View style={{ backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, gap: 14 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text style={{ fontSize: 18, fontWeight: '900', color: '#0F172A' }}>Secure Checkout</Text>
+              <TouchableOpacity onPress={() => setCheckoutPlan(null)}>
+                <X size={22} color="#64748B" />
+              </TouchableOpacity>
+            </View>
+
+            <View style={{ backgroundColor: '#F8FAFC', borderRadius: 14, padding: 14, borderWidth: 1, borderColor: '#E2E8F0', gap: 6 }}>
+              <Text style={{ fontSize: 10, fontWeight: '800', color: '#64748B', textTransform: 'uppercase' }}>
+                Company & Billing Details
+              </Text>
+              <Text style={{ fontSize: 14, fontWeight: '800', color: '#0F172A' }}>
+                {userProfile.name || 'DeliverHire Employer'}
+              </Text>
+              <Text style={{ fontSize: 12, color: '#475569' }}>
+                📱 +91 {userProfile.phone || '9876543210'} • 📍 {userProfile.state || 'Mumbai'}
+              </Text>
+              <View style={{ borderTopWidth: 1, borderTopColor: '#E2E8F0', paddingTop: 8, marginTop: 4 }}>
+                <Text style={{ fontSize: 14, fontWeight: '800', color: '#F97316' }}>
+                  {checkoutPlan?.name} Plan (30 Days Validity)
+                </Text>
+                <Text style={{ fontSize: 13, color: '#0F172A', fontWeight: '700', marginTop: 2 }}>
+                  Price: {checkoutPlan?.price} + 18% GST
+                </Text>
+              </View>
+            </View>
+
+            <View style={{ gap: 8 }}>
+              {[
+                { key: 'upi', label: 'UPI (GPay / PhonePe / Paytm)' },
+                { key: 'card', label: 'Credit / Debit Card' },
+                { key: 'netbanking', label: 'Net Banking' },
+              ].map((m) => (
+                <TouchableOpacity
+                  key={m.key}
+                  onPress={() => setPaymentMethod(m.key as any)}
+                  style={{
+                    padding: 12,
+                    borderRadius: 12,
+                    borderWidth: 1.5,
+                    borderColor: paymentMethod === m.key ? '#F97316' : '#E2E8F0',
+                    backgroundColor: paymentMethod === m.key ? '#FFF7ED' : '#FFFFFF',
+                  }}
+                >
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: '#0F172A' }}>{m.label}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <TouchableOpacity
+              onPress={handleConfirmPayment}
+              style={{ backgroundColor: '#F97316', borderRadius: 14, paddingVertical: 14, alignItems: 'center', marginTop: 4 }}
+            >
+              <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '800' }}>
+                Pay {checkoutPlan?.price} Now
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
 
       {/* RECRUITER DRAWER MENU (Matching Screenshot 7) */}
       <Modal visible={isDrawerOpen} animationType="fade" transparent>
@@ -975,8 +1148,8 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   planCardName: {
-    fontSize: 17,
-    fontWeight: '800',
+    fontSize: 22,
+    fontWeight: '900',
     color: '#0F172A',
     marginBottom: 6,
   },

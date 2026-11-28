@@ -24,7 +24,61 @@ import {
 } from 'lucide-react';
 
 export const ProfileScreen: React.FC = () => {
-  const { userProfile, updateUserProfile, appliedJobIds, savedJobIds, setCurrentTab, setCurrentStep } = useApp();
+  const { userProfile, updateUserProfile, appliedJobIds, savedJobIds, setCurrentTab, setCurrentStep, roleLookingFor } = useApp();
+
+  if (roleLookingFor === 'hire') {
+    return (
+      <View style={styles.container}>
+        <Header />
+        <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }}>
+          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 20, padding: 18, borderWidth: 1, borderColor: '#E2E8F0', gap: 8 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <View style={{ width: 52, height: 52, borderRadius: 999, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
+                <Briefcase size={24} color="#F97316" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 18, fontWeight: '800', color: '#0F172A' }}>
+                  {userProfile.name || 'DeliverHire Employer'}
+                </Text>
+                <Text style={{ fontSize: 13, color: '#64748B', marginTop: 2 }}>
+                  Verified Recruiter • {userProfile.locality || 'Mumbai'}
+                </Text>
+              </View>
+            </View>
+            <View style={{ borderTopWidth: 1, borderTopColor: '#F1F5F9', paddingTop: 12, marginTop: 6, gap: 6 }}>
+              <Text style={{ fontSize: 13, color: '#334155', fontWeight: '600' }}>
+                📱 Registered Mobile: +91 {userProfile.phone || '9876543210'}
+              </Text>
+              <Text style={{ fontSize: 13, color: '#334155', fontWeight: '600' }}>
+                📍 Primary Hiring City: {userProfile.state || 'Mumbai'}
+              </Text>
+              <Text style={{ fontSize: 13, color: '#16A34A', fontWeight: '700' }}>
+                ✓ KYC & Company Verification Active
+              </Text>
+            </View>
+          </View>
+
+          <TouchableOpacity
+            onPress={() => setCurrentStep('recruiter_dashboard')}
+            style={{ backgroundColor: '#F97316', borderRadius: 14, paddingVertical: 14, alignItems: 'center' }}
+          >
+            <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '800' }}>
+              Back to Employer Dashboard
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => setCurrentStep('post_job')}
+            style={{ backgroundColor: '#0F172A', borderRadius: 14, paddingVertical: 14, alignItems: 'center' }}
+          >
+            <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '800' }}>
+              + Post a New Job
+            </Text>
+          </TouchableOpacity>
+        </ScrollView>
+      </View>
+    );
+  }
 
   const handleEditProfile = () => {
     // Open the exact 3-step basic profile form for editing

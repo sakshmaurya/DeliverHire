@@ -42,3 +42,7 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+
+# Local API Reference (Ignored by Git)
+API_REFERENCE.md

@@ -8,6 +8,7 @@ export type AppStep =
   | 'role_select'
   | 'onboarding_profile'
   | 'recruiter_dashboard'
+  | 'employer_full_dashboard'
   | 'post_job'
   | 'notifications'
   | 'main';

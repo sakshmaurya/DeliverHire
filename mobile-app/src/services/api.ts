@@ -243,5 +243,118 @@ export const MobileApi = {
       return true;
     }
   },
+
+  // --- Candidate Dashboard & Alerts ---
+  getCandidateDashboard: async () => {
+    return request<any>('/candidate/dashboard');
+  },
+
+  getCandidateApplications: async () => {
+    return request<any>('/candidate/applications');
+  },
+
+  getCandidateSavedJobs: async () => {
+    return request<any>('/candidate/saved-jobs');
+  },
+
+
+  getJobAlerts: async () => {
+    return request<any>('/candidate/job-alerts');
+  },
+
+  updateJobAlerts: async (payload: Record<string, any>) => {
+    return request<any>('/candidate/job-alerts', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+  },
+
+
+
+  // --- Employer Dashboard, Jobs, Pipeline, Interviews & Analytics ---
+  getEmployerDashboard: async () => {
+    return request<any>('/employer/dashboard');
+  },
+
+  getEmployerAnalytics: async () => {
+    return request<any>('/employer/analytics');
+  },
+
+  getEmployerJobs: async () => {
+    return request<any>('/employer/jobs');
+  },
+
+  updateEmployerJob: async (id: string | number, payload: Record<string, any>) => {
+    return request<any>(`/employer/jobs/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  toggleEmployerJobStatus: async (id: string | number, status: 'active' | 'paused' | 'closed') => {
+    return request<any>(`/employer/jobs/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    });
+  },
+
+  deleteEmployerJob: async (id: string | number) => {
+    return request<any>(`/employer/jobs/${id}`, { method: 'DELETE' });
+  },
+
+  getEmployerInterviews: async () => {
+    return request<any>('/employer/interviews');
+  },
+
+  scheduleInterview: async (payload: {
+    job_application_id: number;
+    scheduled_at: string;
+    mode: 'online' | 'offline' | 'phone';
+    location_or_link?: string;
+    notes?: string;
+  }) => {
+    return request<any>('/employer/interviews', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  updateInterview: async (id: number, payload: Record<string, any>) => {
+    return request<any>(`/employer/interviews/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  getEmployerOrders: async () => {
+    return request<any>('/employer/orders');
+  },
+
+  getEmployerCandidates: async (city = '') => {
+    const q = city ? `?city=${encodeURIComponent(city)}` : '';
+    return request<any>(`/employer/candidates${q}`);
+  },
+
+  updateCompany: async (payload: Record<string, any>) => {
+    return request<any>('/employer/company', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  // --- Shared Notifications ---
+  getNotifications: async () => {
+    return request<any>('/notifications');
+  },
+
+  markNotificationRead: async (id: number) => {
+    return request<any>(`/notifications/${id}/read`, { method: 'PATCH' });
+  },
+
+  markAllNotificationsRead: async () => {
+    return request<any>('/notifications/read-all', { method: 'PATCH' });
+  },
 };
 
+
+export const api = MobileApi;

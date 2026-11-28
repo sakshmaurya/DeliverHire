@@ -8,28 +8,11 @@ export const RoleSelectionScreen: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   const handleNext = () => {
-    if (roleLookingFor === 'hire') {
-      // Recruiter selected -> show brief loading, then go to Recruiter Dashboard
-      setIsLoading(true);
-      setTimeout(() => {
-        setIsLoading(false);
-        setCurrentStep('recruiter_dashboard');
-      }, 1000);
-    } else {
-      // Job seeker selected:
-      if (userProfile.name) {
-        // Profile already complete -> direct to jobs feed!
-        setCurrentTab('jobs');
-        setCurrentStep('main');
-      } else {
-        // First time candidate -> complete profile onboarding
-        setCurrentStep('onboarding_profile');
-      }
-    }
+    setCurrentStep('otp_login');
   };
 
   const handleBack = () => {
-    setCurrentStep('otp_verify');
+    setCurrentStep('state_select');
   };
 
   if (isLoading) {
@@ -53,11 +36,14 @@ export const RoleSelectionScreen: React.FC = () => {
 
       <View style={styles.content}>
         {/* Title */}
-        <Text style={styles.title}>Choose what are you looking for</Text>
+        <Text style={styles.title}>How would you like to login?</Text>
+        <Text style={{ fontSize: 14, color: '#64748B', marginBottom: 24, fontWeight: '500' }}>
+          Select the option that best describes you.
+        </Text>
 
         {/* 2 Selectable Cards */}
         <View style={styles.cardsContainer}>
-          {/* Card 1: I want a job */}
+          {/* Card 1: I'm a Job Seeker */}
           <TouchableOpacity
             style={[styles.roleCard, roleLookingFor === 'job' ? styles.selectedCard : null]}
             onPress={() => setRoleLookingFor('job')}
@@ -69,14 +55,17 @@ export const RoleSelectionScreen: React.FC = () => {
                 style={styles.avatarImg}
                 resizeMode="cover"
               />
-              <Text style={styles.roleTitle}>I want a job</Text>
+              <View>
+                <Text style={styles.roleTitle}>I'm a Job Seeker</Text>
+                <Text style={{ fontSize: 12, color: '#64748B', marginTop: 2 }}>Login to find jobs near you</Text>
+              </View>
             </View>
             <View style={styles.radioOuter}>
               {roleLookingFor === 'job' && <View style={styles.radioInner} />}
             </View>
           </TouchableOpacity>
 
-          {/* Card 2: I want to hire */}
+          {/* Card 2: I'm an Employer */}
           <TouchableOpacity
             style={[styles.roleCard, roleLookingFor === 'hire' ? styles.selectedCard : null]}
             onPress={() => setRoleLookingFor('hire')}
@@ -88,7 +77,10 @@ export const RoleSelectionScreen: React.FC = () => {
                 style={styles.avatarImg}
                 resizeMode="cover"
               />
-              <Text style={styles.roleTitle}>I want to hire</Text>
+              <View>
+                <Text style={styles.roleTitle}>I'm an Employer</Text>
+                <Text style={{ fontSize: 12, color: '#64748B', marginTop: 2 }}>Login to manage your job listings</Text>
+              </View>
             </View>
             <View style={styles.radioOuter}>
               {roleLookingFor === 'hire' && <View style={styles.radioInner} />}

@@ -186,13 +186,7 @@ export const PostJobScreen: React.FC = () => {
           <ArrowLeft size={22} color="#0F172A" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Post a job</Text>
-        <TouchableOpacity
-          onPress={handleGoToDashboard}
-          style={styles.dashboardBtn}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.dashboardBtnText}>Go to dashboard</Text>
-        </TouchableOpacity>
+        <View style={{ width: 32 }} />
       </View>
 
       {/* Step Progress Indicator */}

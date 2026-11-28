@@ -1,12 +1,12 @@
 import { StateItem, JobItem } from '../types';
 
 export const STATES_LIST: StateItem[] = [
+  { id: 'mumbai', name: 'Mumbai', iconImage: '/assets/reference/state_maharashtra.png' },
+  { id: 'maharashtra', name: 'Maharashtra', iconImage: '/assets/reference/state_maharashtra.png' },
   { id: 'andhra', name: 'Andhra', iconImage: '/assets/reference/state_andhra.png' },
   { id: 'karnataka', name: 'Karnataka', iconImage: '/assets/reference/state_karnataka.png' },
   { id: 'tamil_nadu', name: 'Tamil Nadu', iconImage: '/assets/reference/state_tamil_nadu.png' },
   { id: 'telangana', name: 'Telangana', iconImage: '/assets/reference/state_telangana.png' },
-  { id: 'maharashtra', name: 'Maharashtra', iconImage: '/assets/reference/state_maharashtra.png' },
-  { id: 'delhi_ncr', name: 'Delhi NCR', iconImage: '/assets/reference/state_delhi_ncr.png' },
   { id: 'gujarat', name: 'Gujarat', iconImage: '/assets/reference/state_gujarat.png' },
 ];
 
@@ -16,7 +16,7 @@ export const MOCK_JOBS: JobItem[] = [
     title: 'Mechanical Technician',
     salary: '₹16000 - ₹18000',
     company: 'Test Line Testing Machines And Calibrations Llp',
-    location: '1-36, Lalkuan Bazar Rd, Naya Bans, Baradari, Old Delhi',
+    location: 'Andheri East, Mumbai, Maharashtra',
     vacancies: 1,
     category: 'Technician',
     jobType: 'Full Time',

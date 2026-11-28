@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { api } from '../services/api';
 import {
   View,
   Text,
@@ -120,6 +121,15 @@ export const JobsFeedScreen: React.FC = () => {
     savedJobIds,
     isLoadingJobs,
   } = useApp();
+  const [candStats, setCandStats] = useState<any>(null);
+
+  useEffect(() => {
+    api.getCandidateDashboard()
+      .then((res) => {
+        if (res?.stats) setCandStats(res.stats);
+      })
+      .catch(() => { });
+  }, []);
 
   // Filter Modal State
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
@@ -214,6 +224,29 @@ export const JobsFeedScreen: React.FC = () => {
       <Header />
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        {/* Candidate Overview Banner (Naukri-style) */}
+        <View style={{ backgroundColor: '#0F172A', borderRadius: 16, padding: 14, marginBottom: 12 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '800' }}>
+              Hi, Job Seeker 👋
+            </Text>
+            <Text style={{ color: '#F97316', fontSize: 12, fontWeight: '800' }}>
+              Profile: {candStats?.profile_completion ?? 80}%
+            </Text>
+          </View>
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
+            {[
+              { label: 'Applied', val: candStats?.applied_jobs ?? 0 },
+              { label: 'Shortlisted', val: candStats?.shortlisted ?? 0 },
+              { label: 'Saved', val: candStats?.saved_jobs ?? 0 },
+            ].map((item) => (
+              <View key={item.label} style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 10, padding: 8, alignItems: 'center' }}>
+                <Text style={{ color: '#FFFFFF', fontSize: 16, fontWeight: '900' }}>{item.val}</Text>
+                <Text style={{ color: '#CBD5E1', fontSize: 11, fontWeight: '600' }}>{item.label}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
         {/* Real-time Job Search Bar */}
         <View style={styles.searchBarWrapper}>
           <Search size={18} color="#94A3B8" />

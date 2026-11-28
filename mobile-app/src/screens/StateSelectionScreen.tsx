@@ -11,7 +11,7 @@ export const StateSelectionScreen: React.FC = () => {
     setSelectedState(stateName);
     setLocality(stateName);
     updateUserProfile({ state: stateName, locality: stateName });
-    setCurrentStep('otp_login');
+    setCurrentStep('role_select');
   };
 
   return (

@@ -63,7 +63,14 @@ export const VerifyOtpScreen: React.FC = () => {
     updateUserProfile({ isRegistered: true });
 
     // Step 3 after Verify OTP: Always go to "Choose what are you looking for"
-    setCurrentStep('role_select');
+    if (roleLookingFor === 'hire') {
+      setCurrentStep('recruiter_dashboard');
+    } else if (userProfile.name) {
+      setCurrentTab('jobs');
+      setCurrentStep('main');
+    } else {
+      setCurrentStep('onboarding_profile');
+    }
   };
 
   if (isLoading) {

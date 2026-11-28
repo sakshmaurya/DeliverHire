@@ -10,6 +10,7 @@ import { VerifyOtpScreen } from './screens/VerifyOtpScreen';
 import { RoleSelectionScreen } from './screens/RoleSelectionScreen';
 import { OnboardingProfileScreen } from './screens/OnboardingProfileScreen';
 import { RecruiterDashboardScreen } from './screens/RecruiterDashboardScreen';
+import { EmployerFullDashboardScreen } from './screens/EmployerFullDashboardScreen';
 import { PostJobScreen } from './screens/PostJobScreen';
 import { NotificationsScreen } from './screens/NotificationsScreen';
 import { JobsFeedScreen } from './screens/JobsFeedScreen';
@@ -21,7 +22,7 @@ import { JobDetailScreen } from './screens/JobDetailScreen';
 import { BottomNavBar } from './components/BottomNavBar';
 
 export const App: React.FC = () => {
-  const { currentStep, currentTab, selectedJob } = useApp();
+  const { currentStep, currentTab, selectedJob, roleLookingFor } = useApp();
 
   return (
     <SafeAreaView style={styles.container}>
@@ -48,11 +49,15 @@ export const App: React.FC = () => {
       {/* 5. Onboarding Step 5: Choose what are you looking for */}
       {currentStep === 'role_select' && <RoleSelectionScreen />}
 
-      {/* 5b. Onboarding Step 5b: Profile Registration for First Time User */}
-      {currentStep === 'onboarding_profile' && <OnboardingProfileScreen />}
+      {/* 5b. Onboarding Step 5b: Profile Registration for First Time Candidate Only */}
+      {currentStep === 'onboarding_profile' && roleLookingFor === 'hire' && <RecruiterDashboardScreen />}
+      {currentStep === 'onboarding_profile' && roleLookingFor !== 'hire' && <OnboardingProfileScreen />}
 
-      {/* 5c. Recruiter / Employer Dashboard ("I want to hire") */}
+      {/* 5c. Recruiter / Employer Pricing & Plans ("I want to hire") */}
       {currentStep === 'recruiter_dashboard' && <RecruiterDashboardScreen />}
+
+      {/* 5c-2. Full Website-style Employer Dashboard */}
+      {currentStep === 'employer_full_dashboard' && <EmployerFullDashboardScreen />}
 
       {/* 5d. Post a Job Screen (2-Step Form) */}
       {currentStep === 'post_job' && <PostJobScreen />}
@@ -60,8 +65,9 @@ export const App: React.FC = () => {
       {/* 5e. Notifications Page */}
       {currentStep === 'notifications' && <NotificationsScreen />}
 
-      {/* 6. Main App Screens (with 5-Tab Navigation) */}
-      {currentStep === 'main' && (
+      {/* 6. Main App Screens (Strict Role Separation: Employer never sees Job Seeker feed) */}
+      {currentStep === 'main' && roleLookingFor === 'hire' && <RecruiterDashboardScreen />}
+      {currentStep === 'main' && roleLookingFor !== 'hire' && (
         <View style={styles.mainWrapper}>
           {currentTab === 'jobs' && <JobsFeedScreen />}
           {currentTab === 'applies' && <AppliesScreen />}
@@ -85,6 +91,8 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFFFFF',
     width: '100%',
+    maxWidth: 480,
+    alignSelf: 'center',
     height: '100%',
   },
   mainWrapper: {
