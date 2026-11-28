@@ -9,7 +9,7 @@ const NATIONWIDE_LOCATIONS = [
   { name: 'Telangana', path: '/locations/telangana' },
   { name: 'Tamil Nadu', path: '/locations/tamil-nadu' },
   { name: 'Karnataka', path: '/locations/karnataka' },
-  { name: 'Delhi NCR', path: '/locations/delhi-ncr' },
+  { name: 'Mumbai', path: '/locations/mumbai' },
   { name: 'Gujarat', path: '/locations/gujarat' }
 ];
 
@@ -94,7 +94,7 @@ const TESTIMONIAL_SLIDES = [
     {
       quote: '“Simple process and fast results. Started getting calls from interested candidates the same day. Helped us fill roles without delay.”',
       name: 'Sandeep Verma',
-      role: 'Hiring Manager (Delhi NCR)'
+      role: 'Hiring Manager (Mumbai)'
     }
   ]
 ];
@@ -321,7 +321,7 @@ export const HomePage: React.FC = () => {
             Nationwide Hiring Network
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 font-medium">
-            Access verified candidates across major hiring markets including Maharashtra, Karnataka, Tamil Nadu, Telangana, Gujarat and Delhi NCR.
+            Access verified candidates across major hiring markets including Maharashtra, Karnataka, Tamil Nadu, Telangana, Gujarat and Mumbai.
           </p>
         </div>
 

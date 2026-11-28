@@ -109,7 +109,7 @@ export const AdminDashboard: React.FC = () => {
                 DeliverHire Master Operations Console
               </h1>
               <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-                Review and moderate candidate job posts within the 15-minute SLA, oversee nationwide recruiter accounts across Maharashtra, Karnataka, Telangana, Tamil Nadu, Gujarat & Delhi NCR, and track monetization revenue.
+                Review and moderate candidate job posts within the 15-minute SLA, oversee nationwide recruiter accounts across Maharashtra, Karnataka, Telangana, Tamil Nadu, Gujarat & Mumbai, and track monetization revenue.
               </p>
             </div>
 
@@ -295,9 +295,9 @@ export const AdminDashboard: React.FC = () => {
             <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
               <CreditCard className="w-5 h-5" />
             </div>
-            <h4 className="font-bold text-slate-900 text-base">Pricing & Delhi NCR Offer</h4>
+            <h4 className="font-bold text-slate-900 text-base">Pricing & Mumbai Offer</h4>
             <p className="text-xs text-slate-500 leading-relaxed">
-              Adjust regional rates, the special ₹1,199 Delhi NCR discount banner, bulk hiring plans, and GST billing configurations.
+              Adjust regional rates, the special ₹1,199 Mumbai discount banner, bulk hiring plans, and GST billing configurations.
             </p>
             <span className="text-xs font-bold text-orange-500 flex items-center gap-1 pt-1">
               Manage Pricing <ArrowRight className="w-3.5 h-3.5" />

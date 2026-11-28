@@ -98,7 +98,7 @@ export const AdminFaqTestimonialsPage: React.FC = () => {
                       </td>
                       <td className="py-3.5 px-3">
                         <p className="font-semibold text-slate-800">{enq.company_name || 'Individual'}</p>
-                        <p className="text-[11px] text-slate-400">{enq.city || 'Delhi-NCR'}</p>
+                        <p className="text-[11px] text-slate-400">{enq.city || 'Mumbai'}</p>
                       </td>
                       <td className="py-3.5 px-3">
                         <span className="capitalize font-bold text-orange-500">

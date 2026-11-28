@@ -8,7 +8,7 @@ export const ContactPage: React.FC = () => {
     email: '',
     phone: '',
     company_name: '',
-    city: 'Delhi-NCR',
+    city: 'Mumbai',
     enquiry_type: 'general',
     message: ''
   });

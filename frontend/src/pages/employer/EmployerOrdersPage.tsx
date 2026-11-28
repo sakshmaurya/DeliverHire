@@ -65,7 +65,7 @@ export const EmployerOrdersPage: React.FC = () => {
                         {ord.pricing_plan?.name || 'Silver Plan'}
                       </td>
                       <td className="py-4 px-4 text-slate-600">
-                        {ord.city || 'Delhi-NCR'}
+                        {ord.city || 'Mumbai'}
                       </td>
                       <td className="py-4 px-4 font-bold text-orange-500">
                         ₹{ord.total_amount?.toLocaleString() || ord.amount?.toLocaleString()}

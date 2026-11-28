@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { api } from '../../services/api';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
 import { PricingPlan } from '../../types';
-import { Check, CreditCard, Sparkles, AlertCircle, CheckCircle } from 'lucide-react';
+import { Check, CreditCard, CheckCircle, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export const EmployerPricingPage: React.FC = () => {
   const [plans, setPlans] = useState<PricingPlan[]>([]);
@@ -12,7 +13,7 @@ export const EmployerPricingPage: React.FC = () => {
 
   const loadData = async () => {
     const [plansRes, dashRes] = await Promise.all([
-      api.getPricingPlans('Delhi-NCR'),
+      api.getPricingPlans('Mumbai'),
       api.getEmployerDashboard(),
     ]);
     if (plansRes.plans) setPlans(plansRes.plans);
@@ -23,30 +24,32 @@ export const EmployerPricingPage: React.FC = () => {
     loadData();
   }, []);
 
-  const handleBuy = async (planId: number) => {
-    setPurchasingPlan(planId);
-    try {
-      const res = await api.purchasePlan({
-        pricing_plan_id: planId,
-        payment_method: 'UPI (Instant Demo Gateway)',
-      });
-      if (res.success) {
-        setSuccessNotice('Subscription successfully upgraded! Fresh credits added.');
-        loadData();
-        setTimeout(() => setSuccessNotice(''), 4000);
-      }
-    } catch {
-      setSuccessNotice('Plan upgraded in demo mode.');
-      loadData();
-    } finally {
-      setPurchasingPlan(null);
-    }
+  const navigate = useNavigate();
+  const plansScrollRef = useRef<HTMLDivElement | null>(null);
+
+  const scrollPlans = (direction: 'left' | 'right') => {
+    if (!plansScrollRef.current) return;
+    plansScrollRef.current.scrollBy({
+      left: direction === 'left' ? -300 : 300,
+      behavior: 'smooth',
+    });
+  };
+
+  const handleBuy = (plan: PricingPlan) => {
+    navigate('/payment', {
+      state: {
+        planId: plan.id,
+        planName: plan.name,
+        price: plan.price,
+        city: 'Mumbai',
+      },
+    });
   };
 
   return (
     <DashboardLayout>
       <div className="space-y-8">
-        
+
         <div className="pb-4 border-b border-slate-200">
           <h2 className="text-2xl font-black text-slate-900 tracking-tight">
             Subscription Plans & Credits
@@ -97,21 +100,48 @@ export const EmployerPricingPage: React.FC = () => {
           </div>
         )}
 
-        {/* Plans Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Mobile Swipe Controls */}
+        <div className="flex md:hidden items-center justify-between px-1">
+          <span className="text-xs font-semibold text-slate-500">👉 Swipe to compare plans</span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => scrollPlans('left')}
+              aria-label="Previous plan"
+              className="p-2 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollPlans('right')}
+              aria-label="Next plan"
+              className="p-2 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Plans Grid (Swipeable on Mobile, 3-col Grid on Desktop) */}
+        <div
+          ref={plansScrollRef}
+          className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-3 pt-2 -mx-1 px-1 md:mx-0 md:px-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible items-stretch"
+        >
           {plans.filter(p => p.tier !== 'custom').map((plan) => (
             <div
               key={plan.id}
-              className={`bg-white rounded-3xl p-6 border flex flex-col justify-between shadow-sm hover:border-orange-500 transition ${
-                plan.is_popular ? 'border-2 border-orange-500 shadow-xl' : 'border-slate-200'
-              }`}
+              className={`min-w-[85%] sm:min-w-[62%] md:min-w-0 snap-center bg-white rounded-3xl p-5 sm:p-6 border flex flex-col justify-between h-full shadow-sm hover:border-orange-500 transition ${plan.is_popular ? 'border-2 border-orange-500 shadow-xl' : 'border-slate-200'
+                }`}
             >
               <div className="space-y-4">
-                {plan.is_popular && (
-                  <span className="inline-block bg-orange-100 text-orange-900 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full">
-                    Recommended
-                  </span>
-                )}
+                <div className="min-h-[24px] flex items-center">
+                  {plan.is_popular && (
+                    <span className="inline-block bg-orange-100 text-orange-900 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+                      Recommended
+                    </span>
+                  )}
+                </div>
                 <div>
                   <h4 className="font-bold text-slate-900 text-lg">{plan.name}</h4>
                   <p className="text-2xl font-black text-slate-900 mt-2">
@@ -139,7 +169,7 @@ export const EmployerPricingPage: React.FC = () => {
 
               <div className="pt-6">
                 <button
-                  onClick={() => handleBuy(plan.id)}
+                  onClick={() => handleBuy(plan)}
                   disabled={purchasingPlan === plan.id}
                   className="w-full py-3 rounded-xl bg-[#F97316] hover:bg-[#EA580C] text-white font-bold text-xs shadow-md shadow-orange-500/25 transition disabled:opacity-50"
                 >

@@ -9,6 +9,7 @@ import { HomePage } from './pages/public/HomePage';
 import { LocationHiringPage } from './pages/public/LocationHiringPage';
 import { CategoryHiringPage } from './pages/public/CategoryHiringPage';
 import { PricingPage } from './pages/public/PricingPage';
+import { PaymentPage } from './pages/public/PaymentPage';
 import { BulkHiringPage } from './pages/public/BulkHiringPage';
 import { SolutionsPage } from './pages/public/SolutionsPage';
 import { HowItWorksPage } from './pages/public/HowItWorksPage';
@@ -78,7 +79,8 @@ export const App: React.FC = () => {
           <Route path="/candidate/*" element={<Navigate to="/download-app" replace />} />
 
           <Route path="/pricing" element={<PublicLayout><PricingPage /></PublicLayout>} />
-          <Route path="/pricing-delhi" element={<PublicLayout><PricingPage /></PublicLayout>} />
+          <Route path="/pricing-mumbai" element={<PublicLayout><PricingPage /></PublicLayout>} />
+          <Route path="/payment" element={<PublicLayout><PaymentPage /></PublicLayout>} />
           <Route path="/blogs" element={<PublicLayout><BlogsPage /></PublicLayout>} />
           <Route path="/post/:slug" element={<PublicLayout><BlogPostPage /></PublicLayout>} />
           <Route path="/bulk-hiring" element={<PublicLayout><BulkHiringPage /></PublicLayout>} />

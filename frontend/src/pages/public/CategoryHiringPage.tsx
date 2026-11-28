@@ -97,7 +97,7 @@ export const CATEGORIES_DATA: Record<string, CategoryData> = {
 
 const ALL_LOCATIONS_GRID = [
   { name: 'Andhra Pradesh', slug: 'andhra-pradesh', image: '/assets/lokal/locations/andhra-pradesh.webp' },
-  { name: 'Delhi NCR', slug: 'delhi-ncr', image: '/assets/lokal/locations/delhi-ncr.webp' },
+  { name: 'Mumbai', slug: 'mumbai', image: '/assets/lokal/locations/mumbai.webp' },
   { name: 'Gujarat', slug: 'gujarat', image: '/assets/lokal/locations/gujarat.webp' },
   { name: 'Karnataka', slug: 'karnataka', image: '/assets/lokal/locations/karnataka.webp' },
   { name: 'Maharashtra', slug: 'maharashtra', image: '/assets/lokal/locations/maharashtra.webp' },

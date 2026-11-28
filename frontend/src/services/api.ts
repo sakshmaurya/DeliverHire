@@ -28,11 +28,11 @@ const MOCK_JOBS: JobPosting[] = [
     company_id: 1,
     category_id: 4,
     title: 'E-Commerce Delivery Executive (Bike Required)',
-    slug: 'ecommerce-delivery-executive-delhi',
-    description: 'We are urgently hiring 25 Delivery Associates for our South Delhi e-commerce distribution hub.\n\nKey Responsibilities:\n- Deliver 40-50 small parcels within a 4-5 km cluster radius.\n- Collect cash-on-delivery payments through digital scanner or cash.\n- Maintain customer friendly conduct.\n\nPerks & Benefits:\n- Fixed salary + ₹4/km fuel allowance reimbursed weekly.\n- ₹15 per parcel bonus above target.\n- ESIC, PF and ₹3 Lakh accidental insurance included.',
+    slug: 'ecommerce-delivery-executive-mumbai',
+    description: 'We are urgently hiring 25 Delivery Associates for our South Mumbai e-commerce distribution hub.\n\nKey Responsibilities:\n- Deliver 40-50 small parcels within a 4-5 km cluster radius.\n- Collect cash-on-delivery payments through digital scanner or cash.\n- Maintain customer friendly conduct.\n\nPerks & Benefits:\n- Fixed salary + ₹4/km fuel allowance reimbursed weekly.\n- ₹15 per parcel bonus above target.\n- ESIC, PF and ₹3 Lakh accidental insurance included.',
     vacancies: 25,
-    city: 'Delhi-NCR',
-    area_locality: 'Okhla Phase 2, South Delhi',
+    city: 'Mumbai',
+    area_locality: 'Andheri East, Mumbai',
     pincode: '110020',
     salary_type: 'monthly',
     min_salary: 18000,
@@ -65,8 +65,8 @@ const MOCK_JOBS: JobPosting[] = [
       company_name: 'QuickExpress Logistics',
       slug: 'quickexpress-logistics',
       industry: 'E-Commerce & Courier Delivery',
-      city: 'Delhi-NCR',
-      state: 'Delhi',
+      city: 'Mumbai',
+      state: 'Mumbai',
       active_jobs_count: 4,
       verification_status: 'verified',
       logo_url: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=150&q=80',
@@ -325,7 +325,7 @@ export const api = {
     }
   },
 
-  getPricingPlans: async (city = 'Delhi-NCR') => {
+  getPricingPlans: async (city = 'Mumbai') => {
     try {
       const res = await apiClient.get('/pricing/plans', { params: { city } });
       return res.data;
@@ -334,7 +334,7 @@ export const api = {
     }
   },
 
-  calculatePrice: async (planId: number, city = 'Delhi-NCR', quantity = 1) => {
+  calculatePrice: async (planId: number, city = 'Mumbai', quantity = 1) => {
     try {
       const res = await apiClient.post('/pricing/calculate', { plan_id: planId, city, quantity });
       return res.data;
@@ -386,7 +386,7 @@ export const api = {
       return {
         success: true,
         locations: [
-          { name: 'Delhi-NCR', state: 'Delhi / Haryana / UP', active_jobs: 140 },
+          { name: 'Mumbai', state: 'Maharashtra', active_jobs: 140 },
           { name: 'Bengaluru', state: 'Karnataka', active_jobs: 220 },
           { name: 'Mumbai', state: 'Maharashtra', active_jobs: 195 },
           { name: 'Hyderabad', state: 'Telangana', active_jobs: 135 },
@@ -459,7 +459,7 @@ export const api = {
             id: 1,
             author_name: 'Rajesh Goel',
             role_title: 'Operations Head',
-            company_name: 'FlashDrop Logistics (Delhi)',
+            company_name: 'FlashDrop Logistics (Mumbai)',
             avatar_url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80',
             quote: 'We hired 35 delivery executives for our Diwali rush within just 4 days through DeliverHire. The filter for candidates with own bike and DL saved our team hours of manual calling.',
             rating: 5,
@@ -538,7 +538,7 @@ export const api = {
         success: true,
         profile: {
           full_name: 'Rahul Verma',
-          current_city: 'Delhi-NCR',
+          current_city: 'Mumbai',
           has_bike: true,
           has_driving_licence: true,
           has_smartphone: true,
@@ -615,7 +615,7 @@ export const api = {
         company: {
           id: 1,
           company_name: 'QuickExpress Logistics',
-          city: 'Delhi-NCR',
+          city: 'Mumbai',
           verification_status: 'verified',
         },
         stats: {
@@ -641,7 +641,7 @@ export const api = {
                 has_bike: true,
                 has_driving_licence: true,
                 preferred_shift: 'Day Shift',
-                current_city: 'Delhi-NCR',
+                current_city: 'Mumbai',
               }
             }
           }
@@ -697,7 +697,7 @@ export const api = {
               phone: '9899887766',
               email: 'rahul.verma@example.com',
               candidate_profile: {
-                current_city: 'Delhi-NCR',
+                current_city: 'Mumbai',
                 has_bike: true,
                 vehicle_type: 'Motorcycle (Hero Splendor)',
                 has_driving_licence: true,
@@ -730,7 +730,7 @@ export const api = {
           {
             id: 1,
             full_name: 'Rahul Verma',
-            current_city: 'Delhi-NCR',
+            current_city: 'Mumbai',
             has_bike: true,
             has_driving_licence: true,
             preferred_shift: 'Day Shift',
@@ -775,7 +775,7 @@ export const api = {
             amount: 2499,
             tax_amount: 450,
             total_amount: 2949,
-            city: 'Delhi-NCR',
+            city: 'Mumbai',
             status: 'completed',
             payment_method: 'UPI (Instant Demo)',
             created_at: new Date().toISOString(),
@@ -866,6 +866,47 @@ export const api = {
 
   updateAdminEnquiryStatus: async (id: number, status: string) => {
     const res = await apiClient.patch(`/admin/enquiries/${id}/status`, { status });
+    return res.data;
+  },
+
+  getEmployerAnalytics: async () => {
+    const res = await apiClient.get('/employer/analytics');
+    return res.data;
+  },
+
+  getEmployerInterviews: async () => {
+    const res = await apiClient.get('/employer/interviews');
+    return res.data;
+  },
+
+  scheduleInterview: async (payload: {
+    job_application_id: number;
+    scheduled_at: string;
+    mode: 'online' | 'offline' | 'phone';
+    location_or_link?: string;
+    notes?: string;
+  }) => {
+    const res = await apiClient.post('/employer/interviews', payload);
+    return res.data;
+  },
+
+  updateInterview: async (id: number, payload: Record<string, any>) => {
+    const res = await apiClient.patch(`/employer/interviews/${id}`, payload);
+    return res.data;
+  },
+
+  getNotifications: async () => {
+    const res = await apiClient.get('/notifications');
+    return res.data;
+  },
+
+  markNotificationRead: async (id: number) => {
+    const res = await apiClient.patch(`/notifications/${id}/read`);
+    return res.data;
+  },
+
+  markAllNotificationsRead: async () => {
+    const res = await apiClient.patch('/notifications/read-all');
     return res.data;
   },
 };

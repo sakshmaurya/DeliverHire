@@ -15,7 +15,7 @@ import {
 
 export const EmployerCandidatesPage: React.FC = () => {
   const [candidates, setCandidates] = useState<any[]>([]);
-  const [city, setCity] = useState('Delhi-NCR');
+  const [city, setCity] = useState('Mumbai');
   const [bikeOnly, setBikeOnly] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -54,11 +54,15 @@ export const EmployerCandidatesPage: React.FC = () => {
               onChange={(e) => setCity(e.target.value)}
               className="text-xs font-semibold p-2 rounded-xl border border-slate-200 bg-white"
             >
-              <option value="Delhi-NCR">Delhi-NCR</option>
-              <option value="Bengaluru">Bengaluru</option>
-              <option value="Mumbai">Mumbai</option>
-              <option value="Hyderabad">Hyderabad</option>
-              <option value="Pune">Pune</option>
+              <option value="Mumbai">Mumbai, Maharashtra</option>
+              <option value="All India">All India</option>
+              <option value="Bengaluru">Bengaluru, Karnataka</option>
+              <option value="Delhi-NCR">Delhi NCR</option>
+              <option value="Hyderabad">Hyderabad, Telangana</option>
+              <option value="Pune">Pune, Maharashtra</option>
+              <option value="Chennai">Chennai, Tamil Nadu</option>
+              <option value="Ahmedabad">Ahmedabad, Gujarat</option>
+              <option value="Kolkata">Kolkata, West Bengal</option>
             </select>
             <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
               <input

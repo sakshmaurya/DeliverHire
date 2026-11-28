@@ -173,7 +173,7 @@ export const AppDownloadPage: React.FC = () => {
                     </div>
                   </div>
                   <span className="text-[10px] font-bold bg-orange-100 text-orange-600 px-2 py-0.5 rounded-full">
-                    Delhi-NCR
+                    Mumbai
                   </span>
                 </div>
 

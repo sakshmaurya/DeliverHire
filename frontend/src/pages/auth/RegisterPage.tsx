@@ -14,7 +14,7 @@ export const RegisterPage: React.FC = () => {
     email: '',
     phone: '',
     password: '',
-    city: 'Delhi-NCR',
+    city: 'Mumbai',
   });
   const [error, setError] = useState('');
 
@@ -113,7 +113,7 @@ export const RegisterPage: React.FC = () => {
                   onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                   className="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 focus:outline-none focus:border-orange-500"
                 >
-                  <option value="Delhi-NCR">Delhi-NCR</option>
+                  <option value="Mumbai">Mumbai</option>
                   <option value="Bengaluru">Bengaluru</option>
                   <option value="Mumbai">Mumbai</option>
                   <option value="Hyderabad">Hyderabad</option>

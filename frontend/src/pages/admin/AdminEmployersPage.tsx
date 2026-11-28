@@ -97,7 +97,7 @@ export const AdminEmployersPage: React.FC = () => {
                         <td className="py-4 px-4 font-semibold text-slate-800">
                           <div className="flex items-center gap-1">
                             <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                            <span>{emp.city || 'Delhi-NCR'}</span>
+                            <span>{emp.city || 'Mumbai'}</span>
                           </div>
                         </td>
 

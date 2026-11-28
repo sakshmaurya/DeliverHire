@@ -10,7 +10,7 @@ export const CompanyProfilePage: React.FC = () => {
     company_name: '',
     industry: 'Delivery & Logistics',
     website: '',
-    city: 'Delhi-NCR',
+    city: 'Mumbai',
     address: '',
     gstin: '',
   });
@@ -23,7 +23,7 @@ export const CompanyProfilePage: React.FC = () => {
         company_name: user.company.company_name || '',
         industry: user.company.industry || 'Delivery & Logistics',
         website: user.company.website || '',
-        city: user.company.city || 'Delhi-NCR',
+        city: user.company.city || 'Mumbai',
         address: user.company.address || '',
         gstin: user.company.gstin || '',
       });
@@ -104,7 +104,7 @@ export const CompanyProfilePage: React.FC = () => {
                   onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                   className="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 focus:outline-none focus:border-orange-500"
                 >
-                  <option value="Delhi-NCR">Delhi-NCR</option>
+                  <option value="Mumbai">Mumbai</option>
                   <option value="Bengaluru">Bengaluru</option>
                   <option value="Mumbai">Mumbai</option>
                   <option value="Hyderabad">Hyderabad</option>

@@ -66,7 +66,7 @@ export const Footer: React.FC = () => {
           </h4>
           <ul className="space-y-2 text-xs font-semibold text-slate-600">
             <li><Link to="/locations/andhra-pradesh" className="hover:text-orange-500 transition">Andhra Pradesh</Link></li>
-            <li><Link to="/locations/delhi-ncr" className="hover:text-orange-500 transition">Delhi NCR</Link></li>
+            <li><Link to="/locations/mumbai" className="hover:text-orange-500 transition">Mumbai</Link></li>
             <li><Link to="/locations/gujarat" className="hover:text-orange-500 transition">Gujarat</Link></li>
             <li><Link to="/locations/karnataka" className="hover:text-orange-500 transition">Karnataka</Link></li>
             <li><Link to="/locations/maharashtra" className="hover:text-orange-500 transition">Maharashtra</Link></li>

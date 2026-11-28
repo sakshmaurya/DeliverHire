@@ -140,7 +140,7 @@ export const CreateJobPage: React.FC = () => {
         category_id: 1,
         company_name: companyName,
         description: jobDescription || `Urgently hiring ${jobTitle} at ${companyName}. Immediate joining with attractive incentives and fuel allowance.`,
-        city: 'Delhi-NCR',
+        city: 'Mumbai',
         area_locality: 'Connaught Place / Hub Area',
         vacancies: parseInt(openings) || 5,
         min_salary: parseInt(minSalary) || 15000,

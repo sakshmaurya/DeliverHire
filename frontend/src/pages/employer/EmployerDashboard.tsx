@@ -28,6 +28,7 @@ import {
 export const EmployerDashboard: React.FC = () => {
   const navigate = useNavigate();
   const [data, setData] = useState<any>(null);
+  const [analytics, setAnalytics] = useState<any>(null);
   const [jobs, setJobs] = useState<JobPosting[]>([]);
   const [activeTab, setActiveTab] = useState<'all' | 'active' | 'expired'>('active');
   const [isLoading, setIsLoading] = useState(true);
@@ -46,11 +47,13 @@ export const EmployerDashboard: React.FC = () => {
   const loadDashboardData = async () => {
     setIsLoading(true);
     try {
-      const [dashRes, jobsRes] = await Promise.all([
+      const [dashRes, jobsRes, analyticsRes] = await Promise.all([
         api.getEmployerDashboard(),
-        api.getEmployerJobs()
+        api.getEmployerJobs(),
+        api.getEmployerAnalytics().catch(() => null),
       ]);
       setData(dashRes);
+      if (analyticsRes) setAnalytics(analyticsRes);
       if (jobsRes && jobsRes.data) {
         setJobs(jobsRes.data);
       }
@@ -181,6 +184,49 @@ export const EmployerDashboard: React.FC = () => {
 
           </div>
         </div>
+
+        {/* Naukri-style KPI Cards (Real Backend Data) */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {[
+            { label: 'Active Jobs', value: stats.active_jobs ?? activeCount, color: 'text-orange-600' },
+            { label: 'Total Applications', value: stats.total_applicants ?? 0, color: 'text-blue-600' },
+            { label: 'New Applications', value: Math.max((stats.total_applicants ?? 0) - (stats.shortlisted_candidates ?? 0), 0), color: 'text-indigo-600' },
+            { label: 'Shortlisted', value: stats.shortlisted_candidates ?? 0, color: 'text-emerald-600' },
+            { label: 'Interviews Scheduled', value: analytics?.funnel?.interviewed ?? 0, color: 'text-violet-600' },
+            { label: 'Hired', value: analytics?.funnel?.hired ?? 0, color: 'text-slate-900' },
+          ].map((kpi) => (
+            <div key={kpi.label} className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{kpi.label}</p>
+              <p className={`text-2xl font-black mt-1 ${kpi.color}`}>{kpi.value}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Recruitment Funnel & Conversion */}
+        {analytics?.funnel && (
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-black text-slate-900">Recruitment Funnel</h3>
+              <span className="text-xs font-bold text-orange-600 bg-orange-50 px-2.5 py-1 rounded-full">
+                Conversion: {analytics.conversion_rate ?? 0}%
+              </span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
+              {[
+                { stage: 'Views', count: analytics.funnel.views ?? 0 },
+                { stage: 'Applications', count: analytics.funnel.applications ?? 0 },
+                { stage: 'Shortlisted', count: analytics.funnel.shortlisted ?? 0 },
+                { stage: 'Interviewed', count: analytics.funnel.interviewed ?? 0 },
+                { stage: 'Hired', count: analytics.funnel.hired ?? 0 },
+              ].map((step) => (
+                <div key={step.stage} className="bg-slate-50 rounded-xl p-3 border border-slate-100">
+                  <p className="text-lg font-black text-slate-900">{step.count}</p>
+                  <p className="text-[11px] font-bold text-slate-500 uppercase">{step.stage}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Segmented Filter Tabs (All / Active / Expired) */}
         <div className="space-y-2">

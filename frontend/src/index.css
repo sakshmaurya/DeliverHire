@@ -93,7 +93,7 @@
 }
 
 /* ----------------------------------------------------
-   Delhi NCR Special Offer Banner (Executive Theme)
+   Mumbai Special Offer Banner (Executive Theme)
 ---------------------------------------------------- */
 .ncr-banner {
   --ncr-ink: #0F172A;
@@ -415,7 +415,7 @@
 
 
 /* ==========================================
-   LOKAL JOBS PRICING & DELHI NCR BANNER STYLES
+   LOKAL JOBS PRICING & MUMBAI BANNER STYLES
    ========================================== */
 
 
@@ -570,11 +570,15 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
+  padding-top: 18px;
 }
 
 .lp-dcard {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   background: #fff;
   border: 1px solid #e9eaee;
   border-radius: 14px;
@@ -595,8 +599,9 @@
 
 .lp-pbadge {
   position: absolute;
-  top: -11px;
+  top: -12px;
   left: 20px;
+  z-index: 10;
   background: #F97316;
   color: #fff;
   font-size: 10.5px;
@@ -777,7 +782,12 @@
 
 /* Shared CTA button */
 .lp-cta {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: auto;
   text-align: center;
   text-decoration: none;
   background: #F97316;
@@ -786,8 +796,15 @@
   font-weight: 700;
   padding: 12px 16px;
   border-radius: 10px;
-  transition: background .2s, transform .05s;
+  border: none;
+  cursor: pointer;
+  transition: background .2s, transform .05s, opacity .2s;
   box-shadow: 0 4px 14px rgba(249, 115, 22, .28);
+}
+
+.lp-cta:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .lp-cta:hover {
@@ -916,7 +933,7 @@
     flex-wrap: nowrap;
     overflow-x: auto;
     gap: 14px;
-    padding: 14px 2px 6px;
+    padding: 20px 2px 6px;
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
@@ -956,7 +973,7 @@
   }
 }
 
-/* ===== Delhi NCR exclusive teaser ===== */
+/* ===== Mumbai exclusive teaser ===== */
 .dl-hero {
   text-align: center;
   padding: 34px 16px 30px;

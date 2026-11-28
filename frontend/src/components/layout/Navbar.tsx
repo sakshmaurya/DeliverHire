@@ -42,11 +42,11 @@ export const Navbar: React.FC = () => {
   return (
     <header className="sticky top-0 z-50 bg-white">
       {/* 1. Top Notice Banner (Matches hire.getlokalapp.com exactly with shimmer & pulse) */}
-      <div className="ncr-banner" role="region" aria-label="Special offer for Delhi NCR">
+      <div className="ncr-banner" role="region" aria-label="Special offer for Mumbai">
         <div className="ncr-inner">
           <span className="ncr-tag">
             <i className="ncr-dot"></i>
-            SPECIAL OFFER · DELHI NCR
+            SPECIAL OFFER · MUMBAI
           </span>
           <p className="ncr-text">
             Hire verified candidates, job listings start at just{' '}

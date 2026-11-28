@@ -73,15 +73,15 @@ export const STATE_LOCATION_DATA: Record<string, StateData> = {
       { name: 'Coimbatore', image: '/assets/lokal/cities/chennai.webp', slug: 'coimbatore' }
     ]
   },
-  'delhi-ncr': {
-    name: 'Delhi NCR',
-    slug: 'delhi-ncr',
-    landmarkImage: '/assets/lokal/locations/delhi-ncr.webp',
-    landmarkAlt: 'India Gate in Delhi NCR',
+  'mumbai': {
+    name: 'Mumbai',
+    slug: 'mumbai',
+    landmarkImage: '/assets/lokal/locations/mumbai.webp',
+    landmarkAlt: 'Gateway of India in Mumbai',
     cities: [
       { name: 'Noida', image: '/assets/lokal/cities/noida.webp', slug: 'noida' },
       { name: 'Gurgaon', image: '/assets/lokal/cities/gurgaon.webp', slug: 'gurgaon' },
-      { name: 'Delhi', image: '/assets/lokal/cities/delhi.webp', slug: 'delhi' }
+      { name: 'Mumbai', image: '/assets/lokal/cities/delhi.webp', slug: 'delhi' }
     ]
   },
   gujarat: {
@@ -103,7 +103,7 @@ export const NATIONWIDE_LIST = [
   { name: 'Telangana', slug: 'telangana', path: '/locations/telangana' },
   { name: 'Tamil Nadu', slug: 'tamil-nadu', path: '/locations/tamil-nadu' },
   { name: 'Karnataka', slug: 'karnataka', path: '/locations/karnataka' },
-  { name: 'Delhi NCR', slug: 'delhi-ncr', path: '/locations/delhi-ncr' },
+  { name: 'Mumbai', slug: 'mumbai', path: '/locations/mumbai' },
   { name: 'Gujarat', slug: 'gujarat', path: '/locations/gujarat' }
 ];
 
@@ -172,7 +172,7 @@ const TESTIMONIAL_SLIDES = [
     {
       quote: '“Simple process and fast results. Started getting calls from interested candidates the same day. Helped us fill roles without delay.”',
       name: 'Sandeep Verma',
-      role: 'Hiring Manager (Delhi NCR)'
+      role: 'Hiring Manager (Mumbai)'
     }
   ]
 ];

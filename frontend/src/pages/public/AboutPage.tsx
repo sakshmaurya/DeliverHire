@@ -39,7 +39,7 @@ export const AboutPage: React.FC = () => {
           <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 text-center space-y-2">
             <p className="text-3xl font-black text-slate-900">35+</p>
             <p className="text-xs font-bold text-slate-800">Cities Covered</p>
-            <p className="text-[11px] text-slate-500">Delhi-NCR, Bengaluru, Mumbai, Pune, Tier 2/3</p>
+            <p className="text-[11px] text-slate-500">Mumbai, Bengaluru, Mumbai, Pune, Tier 2/3</p>
           </div>
           <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 text-center space-y-2">
             <p className="text-3xl font-black text-orange-500">15 Mins</p>

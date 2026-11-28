@@ -52,7 +52,7 @@ export const AdminCandidatesPage: React.FC = () => {
               className="text-xs font-bold p-2 rounded-xl border border-slate-200 bg-white"
             >
               <option value="all">All Locations</option>
-              <option value="Delhi-NCR">Delhi-NCR</option>
+              <option value="Mumbai">Mumbai</option>
               <option value="Bengaluru">Bengaluru</option>
               <option value="Mumbai">Mumbai</option>
               <option value="Hyderabad">Hyderabad</option>

@@ -50,7 +50,7 @@ export const AdminPricingPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Delhi NCR Special Offer Banner Control */}
+        {/* Mumbai Special Offer Banner Control */}
         <div className="bg-orange-50/80 border border-orange-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <span className="p-2 rounded-xl bg-[#F97316] text-white font-bold shrink-0">
@@ -58,13 +58,13 @@ export const AdminPricingPage: React.FC = () => {
             </span>
             <div>
               <div className="flex items-center gap-2">
-                <h4 className="font-black text-slate-900 text-sm">Delhi NCR Special Offer Banner: ACTIVE</h4>
+                <h4 className="font-black text-slate-900 text-sm">Mumbai Special Offer Banner: ACTIVE</h4>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900">
                   Top of Website
                 </span>
               </div>
               <p className="text-xs text-slate-600 mt-0.5">
-                Displays: "SPECIAL OFFER · DELHI NCR: Hire verified candidates, job listings start at just ₹1,199" across all pages.
+                Displays: "SPECIAL OFFER · MUMBAI: Hire verified candidates, job listings start at just ₹1,199" across all pages.
               </p>
             </div>
           </div>

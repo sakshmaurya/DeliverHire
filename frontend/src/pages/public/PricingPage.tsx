@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
@@ -21,7 +21,7 @@ const NATIONWIDE_LOCATIONS = [
   { name: 'Telangana', slug: 'telangana' },
   { name: 'Tamil Nadu', slug: 'tamil-nadu' },
   { name: 'Karnataka', slug: 'karnataka' },
-  { name: 'Delhi NCR', slug: 'delhi-ncr' },
+  { name: 'Mumbai', slug: 'mumbai' },
   { name: 'Gujarat', slug: 'gujarat' }
 ];
 
@@ -62,7 +62,7 @@ const TESTIMONIAL_SLIDES = [
     {
       quote: '“Simple process and fast results. Started getting calls from interested candidates the same day. Helped us fill roles without delay.”',
       name: 'Sandeep Verma',
-      role: 'Hiring Manager (Delhi NCR)'
+      role: 'Hiring Manager (Mumbai)'
     }
   ]
 ];
@@ -100,8 +100,16 @@ export const PricingPage: React.FC = () => {
 
   // Postings tab: '1' | '2' | '3' | '4'
   const [postingsTab, setPostingsTab] = useState<'1' | '2' | '3' | '4'>('1');
-  // State toggle: Standard Nationwide Rates vs Delhi NCR Exclusive Rates
-  const [isDelhiPricing, setIsDelhiPricing] = useState<boolean>(false);
+  // State toggle: Standard Nationwide Rates vs Mumbai Exclusive Rates
+  const [isMumbaiPricing, setIsMumbaiPricing] = useState<boolean>(true);
+  const cardsContainerRef = useRef<HTMLDivElement | null>(null);
+
+  const scrollCards = (direction: 'left' | 'right') => {
+    const grid = cardsContainerRef.current?.querySelector('.lp-dgrid') as HTMLElement | null;
+    if (!grid) return;
+    const offset = direction === 'left' ? -280 : 280;
+    grid.scrollBy({ left: offset, behavior: 'smooth' });
+  };
 
   // Testimonial slider state
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -122,31 +130,20 @@ export const PricingPage: React.FC = () => {
     return () => clearInterval(interval);
   }, []);
 
-  const handleBuyPlan = async (planName: string, price: number) => {
+  const handleBuyPlan = (planName: string, price: number) => {
     if (!isAuthenticated) {
       navigate('/login?redirect=/pricing');
       return;
     }
-    setIsOrdering(true);
-    setOrderNotice('');
-    try {
-      await api.purchasePlan({
-        pricing_plan_id: planName === 'Basic' ? 1 : planName === 'Silver' ? 2 : 3,
-        city: isDelhiPricing ? 'Delhi-NCR' : 'Mumbai',
-        payment_method: 'UPI / Instant Gateway',
-      });
-      setOrderNotice(`Success! Purchased ${planName} Plan for ₹${price.toLocaleString('en-IN')}. Job posting credits added to your Recruiter Dashboard.`);
-      setTimeout(() => {
-        navigate('/employer/dashboard');
-      }, 2000);
-    } catch {
-      setOrderNotice(`Plan ${planName} activated in demo evaluation mode!`);
-      setTimeout(() => {
-        navigate('/employer/dashboard');
-      }, 2000);
-    } finally {
-      setIsOrdering(false);
-    }
+    const planId = planName.includes('Basic') ? 1 : planName.includes('Gold') ? 3 : 2;
+    navigate('/payment', {
+      state: {
+        planId,
+        planName,
+        price,
+        city: isMumbaiPricing ? 'Mumbai' : 'All India',
+      },
+    });
   };
 
   return (
@@ -162,23 +159,23 @@ export const PricingPage: React.FC = () => {
 
       <div className="lokal-pricing">
 
-        {/* ===== ABOVE: Delhi NCR exclusive teaser ===== */}
+        {/* ===== ABOVE: Mumbai exclusive teaser ===== */}
         <section className="dl-hero">
           <span className="dl-eyebrow dl-eyebrow--ex">
             <i className="dl-spark">✦</i>
-            EXCLUSIVE · DELHI NCR ONLY
+            EXCLUSIVE · MUMBAI ONLY
             <i className="dl-spark dl-spark--b">✦</i>
           </span>
           <h2 className="dl-hero-title">
-            Exclusive pricing, made for <span className="dl-hl">Delhi NCR</span>
+            Exclusive pricing, made for <span className="dl-hl">Mumbai</span>
           </h2>
           <p className="dl-hero-sub">
-            Special Delhi NCR rates on every plan — hire verified local candidates for less.
+            Special Mumbai rates on every plan — hire verified local candidates for less.
           </p>
 
           <div
             onClick={() => {
-              setIsDelhiPricing(true);
+              setIsMumbaiPricing(true);
               const el = document.getElementById('lokal-plans');
               el?.scrollIntoView({ behavior: 'smooth' });
             }}
@@ -188,8 +185,8 @@ export const PricingPage: React.FC = () => {
           >
             <span className="dl-offer-inner">
               <img
-                src="/assets/lokal/delhi-ncr-banner.webp"
-                alt="Special pricing for Delhi NCR. Post a job in seconds. Get candidates from DeliverHire. Up to 40% off."
+                src="/assets/lokal/mumbai-banner.jpg"
+                alt="Special pricing for Mumbai. Post a job in seconds. Get candidates from DeliverHire. Up to 40% off."
                 className="dl-offer-img"
               />
               <span className="dl-offer-shine"></span>
@@ -198,13 +195,13 @@ export const PricingPage: React.FC = () => {
 
           <button
             onClick={() => {
-              setIsDelhiPricing(!isDelhiPricing);
+              setIsMumbaiPricing(!isMumbaiPricing);
               const el = document.getElementById('lokal-plans');
               el?.scrollIntoView({ behavior: 'smooth' });
             }}
             className="dl-go dl-link border-none cursor-pointer"
           >
-            {isDelhiPricing ? 'Viewing Delhi NCR Pricing (Active)' : 'View Delhi NCR pricing'}
+            {isMumbaiPricing ? 'Viewing Mumbai Pricing (Active)' : 'View Mumbai pricing'}
             <span>→</span>
           </button>
         </section>
@@ -237,8 +234,8 @@ export const PricingPage: React.FC = () => {
           <div className="flex items-center justify-center gap-2 mb-4">
             <span className="text-xs text-slate-500 font-medium">Pricing Region:</span>
             <button
-              onClick={() => setIsDelhiPricing(false)}
-              className={`px-3 py-1 rounded-full text-xs font-bold transition ${!isDelhiPricing
+              onClick={() => setIsMumbaiPricing(false)}
+              className={`px-3 py-1 rounded-full text-xs font-bold transition ${!isMumbaiPricing
                 ? 'bg-[#111827] text-white shadow-sm'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }`}
@@ -246,14 +243,14 @@ export const PricingPage: React.FC = () => {
               All States (Standard)
             </button>
             <button
-              onClick={() => setIsDelhiPricing(true)}
-              className={`px-3 py-1 rounded-full text-xs font-bold transition flex items-center gap-1 ${isDelhiPricing
+              onClick={() => setIsMumbaiPricing(true)}
+              className={`px-3 py-1 rounded-full text-xs font-bold transition flex items-center gap-1 ${isMumbaiPricing
                 ? 'bg-[#F97316] text-white shadow-sm'
                 : 'bg-orange-50 text-orange-950 border border-orange-200 hover:bg-orange-100'
                 }`}
             >
               <Sparkles className="w-3 h-3 text-orange-500" />
-              <span>Delhi NCR Special (Up to 40% OFF)</span>
+              <span>Mumbai Special (Up to 40% OFF)</span>
             </button>
           </div>
 
@@ -290,8 +287,28 @@ export const PricingPage: React.FC = () => {
           </div>
 
           <div className="lp-swipe-hint">
-            👉 Swipe to compare plans
+            <div className="flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => scrollCards('left')}
+                aria-label="Previous plan"
+                className="p-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <span>👉 Swipe to compare plans</span>
+              <button
+                type="button"
+                onClick={() => scrollCards('right')}
+                aria-label="Next plan"
+                className="p-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
+
+          <div ref={cardsContainerRef}>
 
           {/* ===== 1 POSTING PANEL ===== */}
           {postingsTab === '1' && (
@@ -305,13 +322,13 @@ export const PricingPage: React.FC = () => {
                   </div>
                   <div className="lp-dprice">
                     <span className="lp-damt">
-                      {isDelhiPricing ? '₹1,199' : '₹1,899'}
+                      {isMumbaiPricing ? '₹1,199' : '₹1,899'}
                     </span>
                     <span className="lp-dstrike">
-                      {isDelhiPricing ? '₹1,999' : '₹2,299'}
+                      {isMumbaiPricing ? '₹1,999' : '₹2,299'}
                     </span>
                     <span className="lp-dsave">
-                      {isDelhiPricing ? '40% off' : '17% off'}
+                      {isMumbaiPricing ? '40% off' : '17% off'}
                     </span>
                   </div>
                   <ul className="lp-dfeat">
@@ -325,7 +342,7 @@ export const PricingPage: React.FC = () => {
                     <li className="lp-no">Partner App Applies (Sahi Jobs)</li>
                   </ul>
                   <button
-                    onClick={() => handleBuyPlan('Basic', isDelhiPricing ? 1199 : 1899)}
+                    onClick={() => handleBuyPlan('Basic', isMumbaiPricing ? 1199 : 1899)}
                     disabled={isOrdering}
                     className="lp-cta w-full border-none cursor-pointer"
                   >
@@ -341,13 +358,13 @@ export const PricingPage: React.FC = () => {
                   </div>
                   <div className="lp-dprice">
                     <span className="lp-damt">
-                      {isDelhiPricing ? '₹1,499' : '₹2,299'}
+                      {isMumbaiPricing ? '₹1,499' : '₹2,299'}
                     </span>
                     <span className="lp-dstrike">
-                      {isDelhiPricing ? '₹2,499' : '₹2,999'}
+                      {isMumbaiPricing ? '₹2,499' : '₹2,999'}
                     </span>
                     <span className="lp-dsave">
-                      {isDelhiPricing ? '40% off' : '23% off'}
+                      {isMumbaiPricing ? '40% off' : '23% off'}
                     </span>
                   </div>
                   <ul className="lp-dfeat">
@@ -361,7 +378,7 @@ export const PricingPage: React.FC = () => {
                     <li className="lp-no">Partner App Applies (Sahi Jobs)</li>
                   </ul>
                   <button
-                    onClick={() => handleBuyPlan('Silver', isDelhiPricing ? 1499 : 2299)}
+                    onClick={() => handleBuyPlan('Silver', isMumbaiPricing ? 1499 : 2299)}
                     disabled={isOrdering}
                     className="lp-cta w-full border-none cursor-pointer"
                   >
@@ -376,13 +393,13 @@ export const PricingPage: React.FC = () => {
                   </div>
                   <div className="lp-dprice">
                     <span className="lp-damt">
-                      {isDelhiPricing ? '₹1,799' : '₹2,799'}
+                      {isMumbaiPricing ? '₹1,799' : '₹2,799'}
                     </span>
                     <span className="lp-dstrike">
-                      {isDelhiPricing ? '₹2,999' : '₹3,999'}
+                      {isMumbaiPricing ? '₹2,999' : '₹3,999'}
                     </span>
                     <span className="lp-dsave">
-                      {isDelhiPricing ? '40% off' : '30% off'}
+                      {isMumbaiPricing ? '40% off' : '30% off'}
                     </span>
                   </div>
                   <ul className="lp-dfeat">
@@ -396,7 +413,7 @@ export const PricingPage: React.FC = () => {
                     <li>Partner App Applies (Sahi Jobs)</li>
                   </ul>
                   <button
-                    onClick={() => handleBuyPlan('Gold', isDelhiPricing ? 1799 : 2799)}
+                    onClick={() => handleBuyPlan('Gold', isMumbaiPricing ? 1799 : 2799)}
                     disabled={isOrdering}
                     className="lp-cta w-full border-none cursor-pointer"
                   >
@@ -420,13 +437,13 @@ export const PricingPage: React.FC = () => {
                   </div>
                   <div className="lp-dprice">
                     <span className="lp-damt">
-                      {isDelhiPricing ? '₹1,998' : '₹2,804'}
+                      {isMumbaiPricing ? '₹1,998' : '₹2,804'}
                     </span>
                     <span className="lp-dstrike">
-                      {isDelhiPricing ? '₹3,598' : '₹4,598'}
+                      {isMumbaiPricing ? '₹3,598' : '₹4,598'}
                     </span>
                     <span className="lp-dsave">
-                      {isDelhiPricing ? '44% off' : '39% off'}
+                      {isMumbaiPricing ? '44% off' : '39% off'}
                     </span>
                   </div>
                   <ul className="lp-dfeat">
@@ -440,7 +457,8 @@ export const PricingPage: React.FC = () => {
                     <li className="lp-no">WhatsApp Boosting Alerts</li>
                   </ul>
                   <button
-                    onClick={() => handleBuyPlan('Basic 2 Jobs', isDelhiPricing ? 1998 : 2804)}
+                    onClick={() => handleBuyPlan('Basic 2 Jobs', isMumbaiPricing ? 1998 : 2804)}
+                    disabled={isOrdering}
                     className="lp-cta w-full border-none cursor-pointer"
                   >
                     Buy Now
@@ -455,13 +473,13 @@ export const PricingPage: React.FC = () => {
                   </div>
                   <div className="lp-dprice">
                     <span className="lp-damt">
-                      {isDelhiPricing ? '₹2,498' : '₹3,598'}
+                      {isMumbaiPricing ? '₹2,498' : '₹3,598'}
                     </span>
                     <span className="lp-dstrike">
-                      {isDelhiPricing ? '₹4,498' : '₹5,998'}
+                      {isMumbaiPricing ? '₹4,498' : '₹5,998'}
                     </span>
                     <span className="lp-dsave">
-                      {isDelhiPricing ? '44% off' : '40% off'}
+                      {isMumbaiPricing ? '44% off' : '40% off'}
                     </span>
                   </div>
                   <ul className="lp-dfeat">
@@ -475,7 +493,8 @@ export const PricingPage: React.FC = () => {
                     <li className="lp-no">WhatsApp Boosting Alerts</li>
                   </ul>
                   <button
-                    onClick={() => handleBuyPlan('Silver 2 Jobs', isDelhiPricing ? 2498 : 3598)}
+                    onClick={() => handleBuyPlan('Silver 2 Jobs', isMumbaiPricing ? 2498 : 3598)}
+                    disabled={isOrdering}
                     className="lp-cta w-full border-none cursor-pointer"
                   >
                     Buy Now
@@ -489,13 +508,13 @@ export const PricingPage: React.FC = () => {
                   </div>
                   <div className="lp-dprice">
                     <span className="lp-damt">
-                      {isDelhiPricing ? '₹2,998' : '₹5,038'}
+                      {isMumbaiPricing ? '₹2,998' : '₹5,038'}
                     </span>
                     <span className="lp-dstrike">
-                      {isDelhiPricing ? '₹5,398' : '₹7,998'}
+                      {isMumbaiPricing ? '₹5,398' : '₹7,998'}
                     </span>
                     <span className="lp-dsave">
-                      {isDelhiPricing ? '44% off' : '37% off'}
+                      {isMumbaiPricing ? '44% off' : '37% off'}
                     </span>
                   </div>
                   <ul className="lp-dfeat">
@@ -509,7 +528,8 @@ export const PricingPage: React.FC = () => {
                     <li>WhatsApp Boosting Alerts - 2 Alerts</li>
                   </ul>
                   <button
-                    onClick={() => handleBuyPlan('Gold 2 Jobs', isDelhiPricing ? 2998 : 5038)}
+                    onClick={() => handleBuyPlan('Gold 2 Jobs', isMumbaiPricing ? 2998 : 5038)}
+                    disabled={isOrdering}
                     className="lp-cta w-full border-none cursor-pointer"
                   >
                     Buy Now
@@ -532,13 +552,13 @@ export const PricingPage: React.FC = () => {
                   </div>
                   <div className="lp-dprice">
                     <span className="lp-damt">
-                      {isDelhiPricing ? '₹2,697' : '₹3,586'}
+                      {isMumbaiPricing ? '₹2,697' : '₹3,586'}
                     </span>
                     <span className="lp-dstrike">
-                      {isDelhiPricing ? '₹5,397' : '₹6,897'}
+                      {isMumbaiPricing ? '₹5,397' : '₹6,897'}
                     </span>
                     <span className="lp-dsave">
-                      {isDelhiPricing ? '50% off' : '48% off'}
+                      {isMumbaiPricing ? '50% off' : '48% off'}
                     </span>
                   </div>
                   <ul className="lp-dfeat">
@@ -552,7 +572,7 @@ export const PricingPage: React.FC = () => {
                     <li className="lp-no">WhatsApp Boosting Alerts</li>
                   </ul>
                   <button
-                    onClick={() => handleBuyPlan('Basic 3 Jobs', isDelhiPricing ? 2697 : 3586)}
+                    onClick={() => handleBuyPlan('Basic 3 Jobs', isMumbaiPricing ? 2697 : 3586)}
                     className="lp-cta w-full border-none cursor-pointer"
                   >
                     Buy Now
@@ -567,10 +587,10 @@ export const PricingPage: React.FC = () => {
                   </div>
                   <div className="lp-dprice">
                     <span className="lp-damt">
-                      {isDelhiPricing ? '₹3,297' : '₹4,498'}
+                      {isMumbaiPricing ? '₹3,297' : '₹4,498'}
                     </span>
                     <span className="lp-dstrike">
-                      {isDelhiPricing ? '₹6,597' : '₹8,997'}
+                      {isMumbaiPricing ? '₹6,597' : '₹8,997'}
                     </span>
                     <span className="lp-dsave">
                       50% off
@@ -587,7 +607,7 @@ export const PricingPage: React.FC = () => {
                     <li className="lp-no">WhatsApp Boosting Alerts</li>
                   </ul>
                   <button
-                    onClick={() => handleBuyPlan('Silver 3 Jobs', isDelhiPricing ? 3297 : 4498)}
+                    onClick={() => handleBuyPlan('Silver 3 Jobs', isMumbaiPricing ? 3297 : 4498)}
                     className="lp-cta w-full border-none cursor-pointer"
                   >
                     Buy Now
@@ -601,13 +621,13 @@ export const PricingPage: React.FC = () => {
                   </div>
                   <div className="lp-dprice">
                     <span className="lp-damt">
-                      {isDelhiPricing ? '₹3,897' : '₹6,838'}
+                      {isMumbaiPricing ? '₹3,897' : '₹6,838'}
                     </span>
                     <span className="lp-dstrike">
-                      {isDelhiPricing ? '₹7,797' : '₹11,997'}
+                      {isMumbaiPricing ? '₹7,797' : '₹11,997'}
                     </span>
                     <span className="lp-dsave">
-                      {isDelhiPricing ? '50% off' : '43% off'}
+                      {isMumbaiPricing ? '50% off' : '43% off'}
                     </span>
                   </div>
                   <ul className="lp-dfeat">
@@ -621,7 +641,7 @@ export const PricingPage: React.FC = () => {
                     <li>WhatsApp Boosting Alerts - 3 Alerts</li>
                   </ul>
                   <button
-                    onClick={() => handleBuyPlan('Gold 3 Jobs', isDelhiPricing ? 3897 : 6838)}
+                    onClick={() => handleBuyPlan('Gold 3 Jobs', isMumbaiPricing ? 3897 : 6838)}
                     className="lp-cta w-full border-none cursor-pointer"
                   >
                     Buy Now
@@ -693,6 +713,8 @@ export const PricingPage: React.FC = () => {
           </p>
 
           {/* Value strip */}
+          </div>
+
           <div className="lp-values">
             <div className="lp-value">
               <div className="lp-vicon">
@@ -747,7 +769,7 @@ export const PricingPage: React.FC = () => {
             Nationwide Hiring Network
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 font-medium max-w-2xl mx-auto">
-            Access verified candidates across major hiring markets including Maharashtra, Karnataka, Tamil Nadu, Telangana, Gujarat and Delhi NCR.
+            Access verified candidates across major hiring markets including Maharashtra, Karnataka, Tamil Nadu, Telangana, Gujarat and Mumbai.
           </p>
         </div>
 

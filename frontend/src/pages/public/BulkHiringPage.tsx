@@ -8,7 +8,7 @@ export const BulkHiringPage: React.FC = () => {
     company_name: '',
     email: '',
     phone: '',
-    city: 'Delhi-NCR',
+    city: 'Mumbai',
     hiring_volume: 50,
     message: 'Need urgent bulk delivery riders with two wheeler and driving licence.'
   });
@@ -40,7 +40,7 @@ export const BulkHiringPage: React.FC = () => {
                 Hire <span className="gradient-blue-text">50 to 500+ Delivery Riders</span> in Under 7 Days.
               </h1>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
-                Custom localized recruitment drives for instant grocery dark stores, e-commerce festive surges, and food delivery networks across Delhi-NCR, Bengaluru, Mumbai, and tier-2 hubs.
+                Custom localized recruitment drives for instant grocery dark stores, e-commerce festive surges, and food delivery networks across Mumbai, Bengaluru, Mumbai, and tier-2 hubs.
               </p>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-2">
@@ -134,7 +134,7 @@ export const BulkHiringPage: React.FC = () => {
                           onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                           className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-orange-500 bg-slate-50"
                         >
-                          <option value="Delhi-NCR">Delhi-NCR</option>
+                          <option value="Mumbai">Mumbai</option>
                           <option value="Bengaluru">Bengaluru</option>
                           <option value="Mumbai">Mumbai</option>
                           <option value="Hyderabad">Hyderabad</option>

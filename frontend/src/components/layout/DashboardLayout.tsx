@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { api } from '../../services/api';
 import { Logo } from '../common/Logo';
 import {
   LayoutDashboard,
@@ -19,7 +20,8 @@ import {
   Shield,
   Layers,
   HelpCircle,
-  MessageSquare
+  MessageSquare,
+  Bell
 } from 'lucide-react';
 
 interface NavItem {
@@ -38,12 +40,43 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
   const location = useLocation();
   const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifications, setNotifications] = useState<any[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    api.getNotifications()
+      .then((res) => {
+        if (res?.notifications) setNotifications(res.notifications);
+        if (typeof res?.unread_count === 'number') setUnreadCount(res.unread_count);
+      })
+      .catch(() => {});
+  }, [location.pathname]);
+
+  const handleMarkRead = async (id: number) => {
+    try {
+      await api.markNotificationRead(id);
+      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read_at: new Date().toISOString() } : n)));
+      setUnreadCount((c) => Math.max(0, c - 1));
+    } catch {}
+  };
+
+  const handleMarkAllRead = async () => {
+    try {
+      await api.markAllNotificationsRead();
+      setNotifications((prev) => prev.map((n) => ({ ...n, read_at: n.read_at || new Date().toISOString() })));
+      setUnreadCount(0);
+    } catch {}
+  };
 
   const employerLinks: NavItem[] = [
     { label: 'Overview', path: '/employer/dashboard', icon: LayoutDashboard },
     { label: 'Post a Job', path: '/employer/jobs/create', icon: PlusCircle, highlight: true },
     { label: 'Manage Jobs', path: '/employer/jobs', icon: Briefcase },
     { label: 'Candidate Pool', path: '/employer/candidates', icon: Users },
+    { label: 'Interviews', path: '/employer/jobs?tab=interviews', icon: Shield },
+    { label: 'Analytics & Reports', path: '/employer/dashboard?tab=analytics', icon: Layers },
+    { label: 'Notifications', path: '/employer/dashboard?tab=notifications', icon: Bell },
     { label: 'Pricing & Plans', path: '/employer/pricing', icon: CreditCard },
     { label: 'Order History', path: '/employer/orders', icon: FileText },
     { label: 'Company Profile', path: '/employer/company', icon: Building },
@@ -105,7 +138,10 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
           <nav className="px-3 space-y-1">
             {navLinks.map((item) => {
               const Icon = item.icon;
-              const isActive = location.pathname === item.path;
+              const currentFull = location.pathname + location.search;
+              const isActive = item.path.includes('?')
+                ? currentFull === item.path
+                : location.pathname === item.path && !location.search;
               return (
                 <Link
                   key={item.path}
@@ -159,6 +195,55 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
           </div>
 
           <div className="flex items-center gap-3">
+            {/* Notification Bell */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setNotifOpen(!notifOpen)}
+                className="relative p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition"
+                aria-label="Notifications"
+              >
+                <Bell className="w-5 h-5" />
+                {unreadCount > 0 && (
+                  <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-orange-600 text-white text-[10px] font-black flex items-center justify-center">
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
+              {notifOpen && (
+                <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-200 z-50 overflow-hidden">
+                  <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+                    <span className="text-xs font-black text-slate-900">Notifications</span>
+                    {unreadCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={handleMarkAllRead}
+                        className="text-[11px] font-bold text-orange-600 hover:underline"
+                      >
+                        Mark all read
+                      </button>
+                    )}
+                  </div>
+                  <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
+                    {notifications.length === 0 ? (
+                      <p className="p-4 text-xs text-slate-500 text-center">No notifications yet.</p>
+                    ) : (
+                      notifications.map((n) => (
+                        <div
+                          key={n.id}
+                          onClick={() => !n.read_at && handleMarkRead(n.id)}
+                          className={`p-3 text-xs cursor-pointer hover:bg-slate-50 ${!n.read_at ? 'bg-orange-50/40' : ''}`}
+                        >
+                          <p className="font-bold text-slate-900">{n.title}</p>
+                          <p className="text-slate-600 mt-0.5">{n.message}</p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
             <Link
               to="/jobs"
               className="text-xs font-semibold text-slate-600 hover:text-orange-500 px-2 py-1"

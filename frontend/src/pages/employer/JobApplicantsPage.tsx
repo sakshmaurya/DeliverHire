@@ -21,6 +21,34 @@ export const JobApplicantsPage: React.FC = () => {
   const [job, setJob] = useState<JobPosting | null>(null);
   const [applicants, setApplicants] = useState<JobApplication[]>([]);
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [interviewAppId, setInterviewAppId] = useState<number | null>(null);
+  const [interviewDate, setInterviewDate] = useState('');
+  const [interviewMode, setInterviewMode] = useState<'online' | 'offline' | 'phone'>('online');
+  const [interviewLink, setInterviewLink] = useState('');
+  const [interviewNotes, setInterviewNotes] = useState('');
+  const [isScheduling, setIsScheduling] = useState(false);
+
+  const handleScheduleInterview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!interviewAppId || !interviewDate) return;
+    setIsScheduling(true);
+    try {
+      await api.scheduleInterview({
+        job_application_id: interviewAppId,
+        scheduled_at: interviewDate,
+        mode: interviewMode,
+        location_or_link: interviewLink,
+        notes: interviewNotes,
+      });
+      await handleUpdateStatus(interviewAppId, 'interview_scheduled');
+      setInterviewAppId(null);
+      setInterviewDate('');
+      setInterviewLink('');
+      setInterviewNotes('');
+    } finally {
+      setIsScheduling(false);
+    }
+  };
   const [isLoading, setIsLoading] = useState(true);
   const [actionNotice, setActionNotice] = useState('');
 
@@ -119,7 +147,7 @@ export const JobApplicantsPage: React.FC = () => {
                           {app.user?.name || candidate?.full_name || 'Rider Candidate'}
                         </h4>
                         <p className="text-xs text-slate-500">
-                          {candidate?.current_city || 'Delhi-NCR'} • Exp: {candidate?.experience_months ? `${candidate.experience_months} Mos` : 'Fresher'}
+                          {candidate?.current_city || 'Mumbai'} • Exp: {candidate?.experience_months ? `${candidate.experience_months} Mos` : 'Fresher'}
                         </p>
                       </div>
 
@@ -207,6 +235,12 @@ export const JobApplicantsPage: React.FC = () => {
                         Reject
                       </button>
                     </div>
+                    <button
+                      onClick={() => setInterviewAppId(app.id)}
+                      className="w-full py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-700 text-[11px] font-bold border border-orange-200 transition"
+                    >
+                      Schedule Interview
+                    </button>
                   </div>
                 </div>
               );
