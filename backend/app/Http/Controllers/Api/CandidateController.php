@@ -7,6 +7,7 @@ use App\Models\CandidateProfile;
 use App\Models\JobPosting;
 use App\Models\JobApplication;
 use App\Models\SavedJob;
+use App\Models\JobAlert;
 use Illuminate\Http\Request;
 
 class CandidateController extends Controller
@@ -23,7 +24,7 @@ class CandidateController extends Controller
             $profile = CandidateProfile::create([
                 'user_id' => $user->id,
                 'full_name' => $user->name,
-                'current_city' => 'Delhi-NCR',
+                'current_city' => $request->input('city') ?? $user->city ?? config('app.default_city', 'Mumbai'),
                 'has_bike' => true,
                 'has_driving_licence' => true,
                 'has_smartphone' => true,
@@ -34,13 +35,12 @@ class CandidateController extends Controller
         $shortlistedCount = JobApplication::where('user_id', $user->id)->where('status', 'shortlisted')->count();
         $savedJobsCount = SavedJob::where('user_id', $user->id)->count();
 
-        // Recommended jobs in candidate's city
-        $recommendedJobs = JobPosting::with('company')
-            ->where('status', 'active')
-            ->where('city', $profile->current_city)
-            ->latest()
-            ->take(4)
-            ->get();
+        // Recommended jobs in candidate's city (or All India)
+        $recommendedQuery = JobPosting::with('company')->where('status', 'active');
+        if ($profile->current_city && strcasecmp($profile->current_city, 'All India') !== 0) {
+            $recommendedQuery->where('city', $profile->current_city);
+        }
+        $recommendedJobs = $recommendedQuery->latest()->take(4)->get();
 
         // Recent applications
         $recentApplications = JobApplication::with(['jobPosting.company'])
@@ -49,6 +49,18 @@ class CandidateController extends Controller
             ->take(5)
             ->get();
 
+        $completionFields = [
+            !empty($profile->full_name),
+            !empty($profile->current_city),
+            !empty($profile->preferred_locality),
+            !empty($profile->highest_education),
+            $profile->experience_months !== null,
+            !empty($profile->skills),
+            !empty($profile->resume_url),
+        ];
+        $filledCount = count(array_filter($completionFields));
+        $profileCompletion = (int) round(($filledCount / count($completionFields)) * 100);
+
         return response()->json([
             'success' => true,
             'profile' => $profile,
@@ -56,7 +68,7 @@ class CandidateController extends Controller
                 'applied_jobs' => $appliedJobsCount,
                 'shortlisted' => $shortlistedCount,
                 'saved_jobs' => $savedJobsCount,
-                'profile_completion' => 90,
+                'profile_completion' => $profileCompletion,
             ],
             'recommended_jobs' => $recommendedJobs,
             'recent_applications' => $recentApplications,
@@ -130,6 +142,57 @@ class CandidateController extends Controller
             'success' => true,
             'saved_jobs' => $saved,
         ]);
+    }
+
+    public function uploadResume(Request $request)
+    {
+        $request->validate([
+            'resume' => 'required|file|mimes:pdf,doc,docx|max:5120',
+        ]);
+
+        $user = $request->user();
+        $path = $request->file('resume')->store("resumes/{$user->id}", 'local');
+
+        $profile = $user->candidateProfile;
+        if ($profile) {
+            $profile->update(['resume_url' => $path]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Resume uploaded securely.',
+            'resume_path' => $path,
+        ]);
+    }
+
+    public function jobAlerts(Request $request)
+    {
+        $alert = JobAlert::firstOrCreate(
+            ['user_id' => $request->user()->id],
+            [
+                'preferred_city' => $request->user()->candidateProfile?->current_city ?? config('app.default_city', 'Mumbai'),
+                'preferred_categories' => [],
+                'is_active' => true,
+            ]
+        );
+
+        return response()->json(['success' => true, 'job_alert' => $alert]);
+    }
+
+    public function updateJobAlerts(Request $request)
+    {
+        $validated = $request->validate([
+            'preferred_city' => 'nullable|string|max:100',
+            'preferred_categories' => 'nullable|array',
+            'is_active' => 'sometimes|boolean',
+        ]);
+
+        $alert = JobAlert::updateOrCreate(
+            ['user_id' => $request->user()->id],
+            $validated
+        );
+
+        return response()->json(['success' => true, 'job_alert' => $alert]);
     }
 }
 

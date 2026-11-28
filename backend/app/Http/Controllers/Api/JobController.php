@@ -31,9 +31,15 @@ class JobController extends Controller
             });
         }
 
-        // City filter
-        if ($city = $request->input('city')) {
+        // Location filters: explicit "All India" returns nationwide; otherwise filter by city/state, defaulting to Mumbai if neither is provided
+        $city = $request->input('city');
+        $state = $request->input('state');
+        if ($city && strcasecmp($city, 'All India') !== 0) {
             $query->where('city', $city);
+        } elseif ($state && strcasecmp($state, 'All India') !== 0) {
+            $query->where('state', $state);
+        } elseif (!$city && !$state) {
+            $query->where('city', config('app.default_city', 'Mumbai'));
         }
 
         // Locality

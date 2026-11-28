@@ -10,6 +10,8 @@ use App\Models\PricingPlan;
 use App\Models\Order;
 use App\Models\Subscription;
 use App\Models\Company;
+use App\Models\Interview;
+use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -28,7 +30,7 @@ class EmployerController extends Controller
                 'user_id' => $user->id,
                 'company_name' => $user->name . ' Logistics',
                 'slug' => Str::slug($user->name) . '-' . rand(100, 999),
-                'city' => 'Delhi-NCR',
+                'city' => $request->input('city') ?? $user->city ?? config('app.default_city', 'Mumbai'),
             ]);
         }
 
@@ -399,6 +401,148 @@ class EmployerController extends Controller
             'message' => 'Company profile updated',
             'company' => $company,
         ]);
+    }
+
+    /**
+     * Recruitment Analytics (Real tracked data only)
+     */
+    public function analytics(Request $request)
+    {
+        $company = $request->user()->company;
+        if (!$company) {
+            return response()->json([
+                'success' => true,
+                'funnel' => [
+                    'views' => 0,
+                    'applications' => 0,
+                    'shortlisted' => 0,
+                    'interviewed' => 0,
+                    'hired' => 0,
+                ],
+                'conversion_rate' => 0,
+                'per_job_performance' => [],
+            ]);
+        }
+
+        $jobs = JobPosting::where('company_id', $company->id)->get();
+        $jobIds = $jobs->pluck('id');
+
+        $totalViews = (int) $jobs->sum('views_count');
+        $applications = JobApplication::whereIn('job_posting_id', $jobIds)->get();
+        $totalApplications = $applications->count();
+        $shortlisted = $applications->where('status', 'shortlisted')->count();
+        $interviewed = Interview::where('employer_id', $request->user()->id)
+            ->whereIn('status', ['scheduled', 'rescheduled', 'completed'])
+            ->count();
+        $hired = $applications->where('status', 'hired')->count();
+
+        $conversionRate = $totalViews > 0 ? round(($totalApplications / $totalViews) * 100, 2) : 0;
+
+        $perJob = $jobs->map(function ($job) use ($applications) {
+            $jobApps = $applications->where('job_posting_id', $job->id);
+            return [
+                'id' => $job->id,
+                'title' => $job->title,
+                'status' => $job->status,
+                'views' => (int) ($job->views_count ?? 0),
+                'applications' => $jobApps->count(),
+                'shortlisted' => $jobApps->where('status', 'shortlisted')->count(),
+                'hired' => $jobApps->where('status', 'hired')->count(),
+            ];
+        })->values();
+
+        return response()->json([
+            'success' => true,
+            'funnel' => [
+                'views' => $totalViews,
+                'applications' => $totalApplications,
+                'shortlisted' => $shortlisted,
+                'interviewed' => $interviewed,
+                'hired' => $hired,
+            ],
+            'conversion_rate' => $conversionRate,
+            'per_job_performance' => $perJob,
+        ]);
+    }
+
+    /**
+     * List Employer Interviews
+     */
+    public function interviews(Request $request)
+    {
+        $interviews = Interview::with(['jobApplication.jobPosting', 'candidate.candidateProfile'])
+            ->where('employer_id', $request->user()->id)
+            ->latest('scheduled_at')
+            ->get();
+
+        return response()->json(['success' => true, 'interviews' => $interviews]);
+    }
+
+    /**
+     * Schedule an Interview (Supports multiple interviews per application)
+     */
+    public function scheduleInterview(Request $request)
+    {
+        $validated = $request->validate([
+            'job_application_id' => 'required|exists:job_applications,id',
+            'scheduled_at' => 'required|date',
+            'mode' => 'required|in:online,offline,phone',
+            'location_or_link' => 'nullable|string|max:500',
+            'notes' => 'nullable|string|max:1000',
+        ]);
+
+        $company = $request->user()->company;
+        $application = JobApplication::with('jobPosting')->findOrFail($validated['job_application_id']);
+
+        if (!$company || $application->jobPosting->company_id !== $company->id) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $interview = Interview::create([
+            'job_application_id' => $application->id,
+            'employer_id' => $request->user()->id,
+            'candidate_id' => $application->user_id,
+            'scheduled_at' => $validated['scheduled_at'],
+            'mode' => $validated['mode'],
+            'location_or_link' => $validated['location_or_link'] ?? null,
+            'notes' => $validated['notes'] ?? null,
+            'status' => 'scheduled',
+            'outcome' => 'pending',
+        ]);
+
+        $application->update(['status' => 'interview_scheduled']);
+
+        Notification::notifyOnce(
+            $application->user_id,
+            'Interview Scheduled',
+            "Your interview for {$application->jobPosting->title} is scheduled.",
+            'interview',
+            "interview_scheduled_{$interview->id}",
+            '/applies'
+        );
+
+        return response()->json(['success' => true, 'interview' => $interview], 201);
+    }
+
+    /**
+     * Update / Reschedule / Cancel Interview (Preserves history)
+     */
+    public function updateInterview(Request $request, int $id)
+    {
+        $interview = Interview::where('employer_id', $request->user()->id)->findOrFail($id);
+
+        $validated = $request->validate([
+            'scheduled_at' => 'sometimes|date',
+            'mode' => 'sometimes|in:online,offline,phone',
+            'location_or_link' => 'nullable|string|max:500',
+            'notes' => 'nullable|string|max:1000',
+            'status' => 'sometimes|in:scheduled,rescheduled,completed,cancelled',
+            'outcome' => 'sometimes|in:pending,passed,failed,no_show',
+        ]);
+
+        $interview->update($validated);
+
+        return response()->json(['success' => true, 'interview' => $interview]);
     }
 }
 

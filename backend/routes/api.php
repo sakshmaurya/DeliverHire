@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\EmployerController;
 use App\Http\Controllers\Api\CandidateController;
 use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\PublicContentController;
+use App\Http\Controllers\Api\NotificationController;
 
 /*
 |--------------------------------------------------------------------------
@@ -41,22 +42,36 @@ Route::prefix('v1')->group(function () {
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
 
+        // Shared Notifications
+        Route::get('/notifications', [NotificationController::class, 'index']);
+        Route::patch('/notifications/{id}/read', [NotificationController::class, 'markRead']);
+        Route::patch('/notifications/read-all', [NotificationController::class, 'markAllRead']);
+
         // Candidate Endpoints
-        Route::prefix('candidate')->group(function () {
+        Route::middleware('role:candidate')->prefix('candidate')->group(function () {
             Route::get('/dashboard', [CandidateController::class, 'dashboard']);
             Route::get('/profile', [CandidateController::class, 'dashboard']);
             Route::put('/profile', [CandidateController::class, 'updateProfile']);
+            Route::post('/resume', [CandidateController::class, 'uploadResume']);
             Route::get('/applications', [CandidateController::class, 'applications']);
             Route::get('/saved-jobs', [CandidateController::class, 'savedJobs']);
+            Route::get('/job-alerts', [CandidateController::class, 'jobAlerts']);
+            Route::put('/job-alerts', [CandidateController::class, 'updateJobAlerts']);
         });
 
         // Job Actions for Candidates
-        Route::post('/jobs/{id}/apply', [JobController::class, 'apply']);
-        Route::post('/jobs/{id}/save', [JobController::class, 'toggleSave']);
+        Route::middleware('role:candidate')->group(function () {
+            Route::post('/jobs/{id}/apply', [JobController::class, 'apply']);
+            Route::post('/jobs/{id}/save', [JobController::class, 'toggleSave']);
+        });
 
         // Employer Endpoints
-        Route::prefix('employer')->group(function () {
+        Route::middleware('role:employer')->prefix('employer')->group(function () {
             Route::get('/dashboard', [EmployerController::class, 'dashboard']);
+            Route::get('/analytics', [EmployerController::class, 'analytics']);
+            Route::get('/interviews', [EmployerController::class, 'interviews']);
+            Route::post('/interviews', [EmployerController::class, 'scheduleInterview']);
+            Route::patch('/interviews/{id}', [EmployerController::class, 'updateInterview']);
             Route::get('/jobs', [EmployerController::class, 'jobs']);
             Route::post('/jobs', [EmployerController::class, 'storeJob']);
             Route::put('/jobs/{id}', [EmployerController::class, 'updateJob']);
@@ -71,7 +86,7 @@ Route::prefix('v1')->group(function () {
         });
 
         // Admin Endpoints
-        Route::prefix('admin')->group(function () {
+        Route::middleware('role:admin')->prefix('admin')->group(function () {
             Route::get('/dashboard', [AdminController::class, 'dashboard']);
             Route::get('/employers', [AdminController::class, 'employers']);
             Route::patch('/employers/{id}/verify', [AdminController::class, 'verifyEmployer']);
