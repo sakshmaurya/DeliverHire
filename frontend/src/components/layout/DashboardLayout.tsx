@@ -74,7 +74,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
     { label: 'Post a Job', path: '/employer/jobs/create', icon: PlusCircle, highlight: true },
     { label: 'Manage Jobs', path: '/employer/jobs', icon: Briefcase },
     { label: 'Candidate Pool', path: '/employer/candidates', icon: Users },
-    { label: 'Interviews', path: '/employer/jobs?tab=interviews', icon: Shield },
+    { label: 'Interviews', path: '/employer/interviews', icon: Shield },
     { label: 'Analytics & Reports', path: '/employer/dashboard?tab=analytics', icon: Layers },
     { label: 'Notifications', path: '/employer/dashboard?tab=notifications', icon: Bell },
     { label: 'Pricing & Plans', path: '/employer/pricing', icon: CreditCard },
@@ -83,15 +83,22 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
   ];
 
   const adminLinks: NavItem[] = [
-    { label: 'Operations Dashboard', path: '/admin/dashboard', icon: LayoutDashboard },
-    { label: '15-Min Job Moderation', path: '/admin/jobs', icon: Briefcase, highlight: true },
-    { label: 'Recruiter Accounts', path: '/admin/employers', icon: Building },
-    { label: 'Candidate Pool (1.5 Cr+)', path: '/admin/candidates', icon: Users },
-    { label: '1200+ Roles & Categories', path: '/admin/categories', icon: Layers },
-    { label: 'Pricing & City Offers', path: '/admin/pricing', icon: CreditCard },
-    { label: 'Orders & Payments', path: '/admin/orders', icon: FileText },
-    { label: 'Recruiter Enquiries', path: '/admin/enquiries', icon: MessageSquare },
-    { label: 'Testimonials & Content', path: '/admin/content', icon: HelpCircle },
+    { label: 'Overview', path: '/admin/dashboard', icon: LayoutDashboard },
+    { label: 'Candidates', path: '/admin/candidates', icon: Users },
+    { label: 'Employers', path: '/admin/employers', icon: Building },
+    { label: 'Jobs', path: '/admin/jobs', icon: Briefcase, highlight: true },
+    { label: 'Job Verification', path: '/admin/jobs?status=pending', icon: Shield },
+    { label: 'Applications', path: '/admin/applications', icon: FileText },
+    { label: 'Categories & Roles', path: '/admin/categories', icon: Layers },
+    { label: 'Locations', path: '/admin/locations', icon: Truck },
+    { label: 'Pricing & Plans', path: '/admin/pricing', icon: CreditCard },
+    { label: 'Subscriptions', path: '/admin/subscriptions', icon: Bookmark },
+    { label: 'Payments & Orders', path: '/admin/orders', icon: FileText },
+    { label: 'Notifications', path: '/admin/notifications', icon: Bell },
+    { label: 'Support & Enquiries', path: '/admin/enquiries', icon: MessageSquare },
+    { label: 'Reports & Analytics', path: '/admin/reports', icon: Layers },
+    { label: 'Admin Settings', path: '/admin/settings', icon: Settings },
+    { label: 'Audit Logs', path: '/admin/audit-logs', icon: Shield },
   ];
 
   const navLinks = role === 'admin' ? adminLinks : employerLinks;
