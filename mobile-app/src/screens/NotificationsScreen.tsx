@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { api } from '../services/api';
 import {
   View,
   Text,
@@ -86,6 +87,27 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
 export const NotificationsScreen: React.FC = () => {
   const { setCurrentStep, setCurrentTab } = useApp();
   const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
+
+  useEffect(() => {
+    api.getNotifications()
+      .then((res) => {
+        if (res?.notifications && res.notifications.length > 0) {
+          setNotifications(
+            res.notifications.map((n: any) => ({
+              id: String(n.id),
+              type: 'job',
+              title: n.title,
+              message: n.message,
+              time: new Date(n.created_at).toLocaleDateString(),
+              unread: !n.read_at,
+              actionText: 'View',
+              actionTarget: 'jobs',
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
   const [activeFilter, setActiveFilter] = useState<'all' | 'job' | 'application' | 'recruiter'>('all');
 
   const unreadCount = notifications.filter((n) => n.unread).length;
