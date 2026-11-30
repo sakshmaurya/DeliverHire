@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { api } from '../../services/api';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
 import { JobPosting } from '../../types';
@@ -27,6 +27,7 @@ import {
 
 export const EmployerDashboard: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [data, setData] = useState<any>(null);
   const [analytics, setAnalytics] = useState<any>(null);
   const [jobs, setJobs] = useState<JobPosting[]>([]);
@@ -67,6 +68,14 @@ export const EmployerDashboard: React.FC = () => {
   useEffect(() => {
     loadDashboardData();
   }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const tab = params.get('tab');
+    if (tab === 'analytics') {
+      document.getElementById('employer-analytics-section')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [location.search]);
 
   const handleDeactivate = async () => {
     if (!deactivatingJob) return;
@@ -204,7 +213,7 @@ export const EmployerDashboard: React.FC = () => {
 
         {/* Recruitment Funnel & Conversion */}
         {analytics?.funnel && (
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <div id="employer-analytics-section" className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-black text-slate-900">Recruitment Funnel</h3>
               <span className="text-xs font-bold text-orange-600 bg-orange-50 px-2.5 py-1 rounded-full">
@@ -224,6 +233,37 @@ export const EmployerDashboard: React.FC = () => {
                   <p className="text-[11px] font-bold text-slate-500 uppercase">{step.stage}</p>
                 </div>
               ))}
+            </div>
+          </div>
+        )}
+
+        {/* Per-Job Performance Table (Real Analytics Data) */}
+        {analytics?.per_job_performance && analytics.per_job_performance.length > 0 && (
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 className="text-sm font-black text-slate-900">Per-Job Performance</h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-bold">
+                  <tr>
+                    <th className="px-3 py-2.5">Job Title</th>
+                    <th className="px-3 py-2.5">Views</th>
+                    <th className="px-3 py-2.5">Applications</th>
+                    <th className="px-3 py-2.5">Shortlisted</th>
+                    <th className="px-3 py-2.5">Hired</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {analytics.per_job_performance.map((jp: any) => (
+                    <tr key={jp.id}>
+                      <td className="px-3 py-2.5 font-bold text-slate-900">{jp.title}</td>
+                      <td className="px-3 py-2.5">{jp.views ?? 0}</td>
+                      <td className="px-3 py-2.5 font-bold text-orange-600">{jp.applications ?? 0}</td>
+                      <td className="px-3 py-2.5 text-emerald-700 font-semibold">{jp.shortlisted ?? 0}</td>
+                      <td className="px-3 py-2.5 font-bold">{jp.hired ?? 0}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         )}
@@ -514,6 +554,37 @@ export const EmployerDashboard: React.FC = () => {
           </div>
         )}
 
+        {/* Per-Job Performance Table (Real Analytics Data) */}
+        {analytics?.per_job_performance && analytics.per_job_performance.length > 0 && (
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 className="text-sm font-black text-slate-900">Per-Job Performance</h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-bold">
+                  <tr>
+                    <th className="px-3 py-2.5">Job Title</th>
+                    <th className="px-3 py-2.5">Views</th>
+                    <th className="px-3 py-2.5">Applications</th>
+                    <th className="px-3 py-2.5">Shortlisted</th>
+                    <th className="px-3 py-2.5">Hired</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {analytics.per_job_performance.map((jp: any) => (
+                    <tr key={jp.id}>
+                      <td className="px-3 py-2.5 font-bold text-slate-900">{jp.title}</td>
+                      <td className="px-3 py-2.5">{jp.views ?? 0}</td>
+                      <td className="px-3 py-2.5 font-bold text-orange-600">{jp.applications ?? 0}</td>
+                      <td className="px-3 py-2.5 text-emerald-700 font-semibold">{jp.shortlisted ?? 0}</td>
+                      <td className="px-3 py-2.5 font-bold">{jp.hired ?? 0}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
         {/* Deactivate Job Confirmation Modal (Exact DeliverHire copy) */}
         {deactivatingJob && (
           <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -547,6 +618,37 @@ export const EmployerDashboard: React.FC = () => {
                 </button>
               </div>
 
+            </div>
+          </div>
+        )}
+
+        {/* Per-Job Performance Table (Real Analytics Data) */}
+        {analytics?.per_job_performance && analytics.per_job_performance.length > 0 && (
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 className="text-sm font-black text-slate-900">Per-Job Performance</h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-bold">
+                  <tr>
+                    <th className="px-3 py-2.5">Job Title</th>
+                    <th className="px-3 py-2.5">Views</th>
+                    <th className="px-3 py-2.5">Applications</th>
+                    <th className="px-3 py-2.5">Shortlisted</th>
+                    <th className="px-3 py-2.5">Hired</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {analytics.per_job_performance.map((jp: any) => (
+                    <tr key={jp.id}>
+                      <td className="px-3 py-2.5 font-bold text-slate-900">{jp.title}</td>
+                      <td className="px-3 py-2.5">{jp.views ?? 0}</td>
+                      <td className="px-3 py-2.5 font-bold text-orange-600">{jp.applications ?? 0}</td>
+                      <td className="px-3 py-2.5 text-emerald-700 font-semibold">{jp.shortlisted ?? 0}</td>
+                      <td className="px-3 py-2.5 font-bold">{jp.hired ?? 0}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         )}
@@ -597,6 +699,37 @@ export const EmployerDashboard: React.FC = () => {
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+        )}
+
+        {/* Per-Job Performance Table (Real Analytics Data) */}
+        {analytics?.per_job_performance && analytics.per_job_performance.length > 0 && (
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 className="text-sm font-black text-slate-900">Per-Job Performance</h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-bold">
+                  <tr>
+                    <th className="px-3 py-2.5">Job Title</th>
+                    <th className="px-3 py-2.5">Views</th>
+                    <th className="px-3 py-2.5">Applications</th>
+                    <th className="px-3 py-2.5">Shortlisted</th>
+                    <th className="px-3 py-2.5">Hired</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {analytics.per_job_performance.map((jp: any) => (
+                    <tr key={jp.id}>
+                      <td className="px-3 py-2.5 font-bold text-slate-900">{jp.title}</td>
+                      <td className="px-3 py-2.5">{jp.views ?? 0}</td>
+                      <td className="px-3 py-2.5 font-bold text-orange-600">{jp.applications ?? 0}</td>
+                      <td className="px-3 py-2.5 text-emerald-700 font-semibold">{jp.shortlisted ?? 0}</td>
+                      <td className="px-3 py-2.5 font-bold">{jp.hired ?? 0}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         )}
