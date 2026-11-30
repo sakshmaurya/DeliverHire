@@ -113,15 +113,31 @@ mysql -u root deliverhire < database/deliverhire_mysql_dump.sql
 ### Frontend Setup (React + Vite)
 ```bash
 cd frontend
-
-# 1. Install dependencies
 npm install
-
-# 2. Start Vite Development Server (Runs on port 5173)
-npm run dev
-
-# 3. Production Build
+npm run dev       # Runs on http://127.0.0.1:5173
 npm run build
+```
+
+### Mobile App (React Native CLI — Android & iOS)
+```bash
+cd mobile-app
+npm install
+npx react-native start         # Start Metro bundler (port 8081)
+npx react-native run-android   # Run on Android Emulator / Device
+# iOS (macOS + Xcode required):
+# cd ios && pod install && cd .. && npx react-native run-ios
+```
+
+---
+
+## 4.5 Project Structure
+
+```text
+Lokal-Jobs/
+├── backend/      # Laravel 13 + PHP 8.4 REST API, Sanctum Auth, SQLite/MySQL
+├── frontend/     # React 18 + Vite + TypeScript + Tailwind CSS (Public, Employer, Admin)
+├── mobile-app/   # Pure React Native CLI 0.88.1 (Native android/ & ios/ folders)
+└── README.md
 ```
 
 ---
