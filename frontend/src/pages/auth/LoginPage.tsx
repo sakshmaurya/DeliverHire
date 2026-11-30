@@ -206,29 +206,6 @@ export const LoginPage: React.FC = () => {
                 </form>
               )}
 
-              {/* 1-Click Demo Evaluation Shortcut */}
-              <div className="pt-4 border-t border-slate-100 text-center space-y-2">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                  Quick Evaluation Demo Logins
-                </span>
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => handleDemoClick('employer')}
-                    className="p-2.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-950 text-xs font-black border border-orange-200 transition"
-                  >
-                    🏢 Employer / Recruiter
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDemoClick('admin')}
-                    className="p-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 text-xs font-black border border-purple-200 transition"
-                  >
-                    🛡️ Admin / Verification Desk
-                  </button>
-                </div>
-              </div>
-
             </div>
           </div>
 
