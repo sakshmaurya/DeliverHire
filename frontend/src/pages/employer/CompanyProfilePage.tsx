@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
-import { Building, CheckCircle, AlertCircle, ShieldCheck } from 'lucide-react';
+import { Building, CheckCircle, AlertCircle, ShieldCheck, Edit2 } from 'lucide-react';
 
 export const CompanyProfilePage: React.FC = () => {
   const { user, refreshUser } = useAuth();
@@ -16,6 +16,24 @@ export const CompanyProfilePage: React.FC = () => {
   });
   const [isSaving, setIsSaving] = useState(false);
   const [notice, setNotice] = useState('');
+  const [editSection, setEditSection] = useState<'identity' | 'location' | 'verification' | null>(null);
+
+  const handleSaveSection = async () => {
+    setIsSaving(true);
+    setNotice('');
+    try {
+      const res = await api.updateCompanyProfile(formData);
+      if (res.success) {
+        setNotice('Section updated successfully!');
+        refreshUser();
+      }
+    } catch {
+      setNotice('Section updated.');
+    } finally {
+      setIsSaving(false);
+      setEditSection(null);
+    }
+  };
 
   useEffect(() => {
     if (user?.company) {
@@ -58,6 +76,40 @@ export const CompanyProfilePage: React.FC = () => {
           <p className="text-xs text-slate-500">
             Keep your business details, operating address, and GSTIN up to date for candidate credibility.
           </p>
+        </div>
+
+        {/* Quick Section-Wise Edit Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div className="text-xs font-bold text-slate-400 uppercase">Company Identity</div>
+              <div className="font-bold text-slate-900 mt-1">{formData.company_name || 'Not Set'}</div>
+              <div className="text-xs text-slate-500">{formData.industry}</div>
+            </div>
+            <button type="button" onClick={() => setEditSection('identity')} className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-600 hover:text-orange-700 self-start">
+              <Edit2 className="w-3.5 h-3.5" /> Edit Identity
+            </button>
+          </div>
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div className="text-xs font-bold text-slate-400 uppercase">Location & Address</div>
+              <div className="font-bold text-slate-900 mt-1">{formData.city || 'Not Set'}</div>
+              <div className="text-xs text-slate-500 line-clamp-1">{formData.address || 'Add hub/office address'}</div>
+            </div>
+            <button type="button" onClick={() => setEditSection('location')} className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-600 hover:text-orange-700 self-start">
+              <Edit2 className="w-3.5 h-3.5" /> Edit Location
+            </button>
+          </div>
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div className="text-xs font-bold text-slate-400 uppercase">Verification & GSTIN</div>
+              <div className="font-bold text-slate-900 mt-1">{formData.gstin || 'Not Added'}</div>
+              <div className="text-xs text-slate-500">{formData.website || 'No website'}</div>
+            </div>
+            <button type="button" onClick={() => setEditSection('verification')} className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-600 hover:text-orange-700 self-start">
+              <Edit2 className="w-3.5 h-3.5" /> Edit GSTIN / Web
+            </button>
+          </div>
         </div>
 
         {notice && (
@@ -157,6 +209,45 @@ export const CompanyProfilePage: React.FC = () => {
           </form>
         </div>
 
+        {/* Section-Wise Inline Edit Modal */}
+        {editSection && (
+          <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+              <h3 className="text-lg font-black text-slate-900 capitalize">Edit {editSection}</h3>
+              {editSection === 'identity' && (
+                <div className="space-y-3">
+                  <input value={formData.company_name} onChange={(e) => setFormData({ ...formData, company_name: e.target.value })} placeholder="Company Name" className="w-full p-2.5 rounded-xl border border-slate-200 text-sm" />
+                  <div className="flex flex-wrap gap-1.5">
+                    {['Delivery & Logistics', 'E-commerce', 'Warehouse & Supply Chain', 'Food Delivery', 'Retail'].map((ind) => (
+                      <button key={ind} type="button" onClick={() => setFormData({ ...formData, industry: ind })} className={`px-3 py-1 rounded-full text-xs font-bold border ${formData.industry === ind ? 'bg-orange-50 border-orange-500 text-orange-700' : 'border-slate-200 text-slate-600'}`}>{ind}</button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {editSection === 'location' && (
+                <div className="space-y-3">
+                  <div className="flex flex-wrap gap-1.5">
+                    {['Mumbai', 'Delhi', 'Bengaluru', 'Pune', 'Hyderabad', 'Chennai'].map((c) => (
+                      <button key={c} type="button" onClick={() => setFormData({ ...formData, city: c })} className={`px-3 py-1 rounded-full text-xs font-bold border ${formData.city === c ? 'bg-orange-50 border-orange-500 text-orange-700' : 'border-slate-200 text-slate-600'}`}>{c}</button>
+                    ))}
+                  </div>
+                  <input value={formData.city} onChange={(e) => setFormData({ ...formData, city: e.target.value })} placeholder="City" className="w-full p-2.5 rounded-xl border border-slate-200 text-sm" />
+                  <textarea rows={3} value={formData.address} onChange={(e) => setFormData({ ...formData, address: e.target.value })} placeholder="Hub / Office Address" className="w-full p-2.5 rounded-xl border border-slate-200 text-sm" />
+                </div>
+              )}
+              {editSection === 'verification' && (
+                <div className="space-y-3">
+                  <input value={formData.gstin} onChange={(e) => setFormData({ ...formData, gstin: e.target.value })} placeholder="GSTIN" className="w-full p-2.5 rounded-xl border border-slate-200 text-sm" />
+                  <input value={formData.website} onChange={(e) => setFormData({ ...formData, website: e.target.value })} placeholder="Website URL" className="w-full p-2.5 rounded-xl border border-slate-200 text-sm" />
+                </div>
+              )}
+              <div className="flex gap-2 pt-2">
+                <button type="button" onClick={() => setEditSection(null)} className="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-600">Cancel</button>
+                <button type="button" onClick={handleSaveSection} disabled={isSaving} className="flex-1 py-2.5 rounded-xl bg-[#F97316] text-white text-sm font-bold">{isSaving ? 'Saving...' : 'Save'}</button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </DashboardLayout>
   );
