@@ -262,6 +262,35 @@ export const MobileApi = {
     return request<any>('/candidate/job-alerts');
   },
 
+  loginWithPassword: async (login: string, password: string) => {
+    return request<any>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ login, password }),
+    });
+  },
+
+  linkCredentials: async (email: string, password: string) => {
+    return request<any>('/auth/link-credentials', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+  },
+
+  uploadCandidateResume: async (file: File) => {
+    const formData = new FormData();
+    formData.append('resume', file);
+    const token = localStorage.getItem('deliverhire_mobile_token');
+    const res = await fetch(`${API_BASE_URL}/candidate/resume`, {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: formData,
+    });
+    return res.json();
+  },
+
   updateJobAlerts: async (payload: Record<string, any>) => {
     return request<any>('/candidate/job-alerts', {
       method: 'PUT',
@@ -300,6 +329,17 @@ export const MobileApi = {
 
   deleteEmployerJob: async (id: string | number) => {
     return request<any>(`/employer/jobs/${id}`, { method: 'DELETE' });
+  },
+
+  getJobApplicants: async (jobId: string | number) => {
+    return request<any>(`/employer/jobs/${jobId}/applicants`);
+  },
+
+  updateApplicationStatus: async (applicationId: string | number, status: string) => {
+    return request<any>(`/employer/applications/${applicationId}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    });
   },
 
   getEmployerInterviews: async () => {

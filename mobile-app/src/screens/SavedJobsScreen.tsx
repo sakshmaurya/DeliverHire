@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { api } from '../services/api';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { Header } from '../components/Header';
@@ -6,8 +7,17 @@ import { Heart, Phone, MessageCircle, MapPin, ChevronRight } from 'lucide-react'
 
 export const SavedJobsScreen: React.FC = () => {
   const { savedJobIds, jobs, callHr, chatWhatsapp, setSelectedJob, setCurrentTab } = useApp();
+  const [liveSaved, setLiveSaved] = useState<any[]>([]);
 
-  const savedJobs = jobs.filter((j) => savedJobIds.includes(j.id));
+  useEffect(() => {
+    api.getCandidateSavedJobs()
+      .then((res) => { if (res?.saved_jobs) setLiveSaved(res.saved_jobs); })
+      .catch(() => { });
+  }, []);
+
+  const savedJobs = liveSaved.length > 0
+    ? liveSaved.map((s: any) => s.job_posting || s).filter(Boolean)
+    : jobs.filter((j) => savedJobIds.includes(j.id));
 
   return (
     <View style={styles.container}>
