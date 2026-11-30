@@ -59,6 +59,7 @@ class AdminController extends Controller
         $company = Company::findOrFail($id);
         $status = $request->input('status', 'verified');
         $company->update(['verification_status' => $status]);
+        \App\Models\AuditLog::record($request->user()->id, 'verify_employer', 'company', $company->id, ['verification_status' => $status]);
 
         return response()->json([
             'success' => true,
@@ -104,6 +105,7 @@ class AdminController extends Controller
     {
         $job = JobPosting::findOrFail($id);
         $job->update(['status' => $request->input('status')]);
+        \App\Models\AuditLog::record($request->user()->id, 'update_job_status', 'job_posting', $job->id, ['status' => $job->status]);
         return response()->json(['success' => true, 'job' => $job]);
     }
 
@@ -154,6 +156,7 @@ class AdminController extends Controller
             'name', 'price', 'original_price', 'validity_days', 'job_posts_count',
             'candidate_unlocks', 'whatsapp_alerts_count', 'top_featured_days', 'is_popular', 'is_active'
         ]));
+        \App\Models\AuditLog::record($request->user()->id, 'update_pricing_plan', 'pricing_plan', $plan->id, ['name' => $plan->name, 'price' => $plan->price]);
 
         return response()->json(['success' => true, 'plan' => $plan]);
     }
@@ -213,6 +216,139 @@ class AdminController extends Controller
     {
         $testimonials = Testimonial::orderBy('display_order')->get();
         return response()->json(['success' => true, 'testimonials' => $testimonials]);
+    }
+
+    public function applications(Request $request)
+    {
+        $query = \App\Models\JobApplication::with(['user.candidateProfile', 'jobPosting.company']);
+        if ($status = $request->input('status')) {
+            $query->where('status', $status);
+        }
+        if ($jobId = $request->input('job_id')) {
+            $query->where('job_posting_id', $jobId);
+        }
+        if ($employerId = $request->input('employer_id')) {
+            $query->whereHas('jobPosting', fn($jq) => $jq->where('company_id', $employerId));
+        }
+        if ($city = $request->input('city')) {
+            $query->whereHas('jobPosting', fn($jq) => $jq->where('city', $city));
+        }
+        if ($state = $request->input('state')) {
+            $query->whereHas('jobPosting', fn($jq) => $jq->where('state', $state));
+        }
+        if ($from = $request->input('from')) {
+            $query->whereDate('created_at', '>=', $from);
+        }
+        if ($to = $request->input('to')) {
+            $query->whereDate('created_at', '<=', $to);
+        }
+        if ($search = $request->input('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('user', fn($uq) => $uq->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"))
+                  ->orWhereHas('jobPosting', fn($jq) => $jq->where('title', 'like', "%{$search}%"));
+            });
+        }
+        return response()->json([
+            'success' => true,
+            'applications' => $query->latest()->paginate(20),
+        ]);
+    }
+
+    public function subscriptions(Request $request)
+    {
+        $query = \App\Models\Subscription::with(['user.company', 'pricingPlan']);
+        if ($status = $request->input('status')) {
+            $query->where('status', $status);
+        }
+        return response()->json([
+            'success' => true,
+            'subscriptions' => $query->latest()->paginate(20),
+        ]);
+    }
+
+    public function sendNotification(Request $request)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'message' => 'required|string|max:2000',
+            'target' => 'required|in:candidate,employer,both',
+        ]);
+
+        $usersQuery = \App\Models\User::query();
+        if ($validated['target'] !== 'both') {
+            $usersQuery->where('role', $validated['target']);
+        } else {
+            $usersQuery->whereIn('role', ['candidate', 'employer']);
+        }
+
+        $count = 0;
+        foreach ($usersQuery->cursor() as $u) {
+            \App\Models\Notification::notifyOnce(
+                $u->id,
+                $validated['title'],
+                $validated['message'],
+                'announcement',
+                'admin_ann_' . md5($validated['title'] . $validated['message'])
+            );
+            $count++;
+        }
+
+        \App\Models\AuditLog::record($request->user()->id, 'send_announcement', 'notification', null, [
+            'target' => $validated['target'],
+            'recipients' => $count,
+        ]);
+
+        return response()->json(['success' => true, 'recipients_notified' => $count]);
+    }
+
+    public function reports(Request $request)
+    {
+        $from = $request->input('from');
+        $to = $request->input('to');
+
+        $applyDate = function ($q) use ($from, $to) {
+            if ($from) $q->whereDate('created_at', '>=', $from);
+            if ($to) $q->whereDate('created_at', '<=', $to);
+            return $q;
+        };
+
+        $reports = [
+            'candidates_registered' => $applyDate(\App\Models\User::where('role', 'candidate'))->count(),
+            'employers_registered' => $applyDate(\App\Models\User::where('role', 'employer'))->count(),
+            'jobs_posted' => $applyDate(JobPosting::query())->count(),
+            'jobs_active' => $applyDate(JobPosting::where('status', 'active'))->count(),
+            'applications_total' => $applyDate(\App\Models\JobApplication::query())->count(),
+            'hired_total' => $applyDate(\App\Models\JobApplication::where('status', 'hired'))->count(),
+            'verified_revenue' => (float) $applyDate(Order::where('status', 'paid'))->sum('amount'),
+        ];
+
+        if ($request->input('export') === 'csv') {
+            $csv = "Metric,Value\n";
+            foreach ($reports as $k => $v) {
+                $csv .= "{$k},{$v}\n";
+            }
+            return response($csv, 200, [
+                'Content-Type' => 'text/csv',
+                'Content-Disposition' => 'attachment; filename="deliverhire-admin-report.csv"',
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'reports' => $reports,
+        ]);
+    }
+
+    public function auditLogs(Request $request)
+    {
+        $query = \App\Models\AuditLog::with('admin:id,name,email');
+        if ($action = $request->input('action')) {
+            $query->where('action', $action);
+        }
+        return response()->json([
+            'success' => true,
+            'audit_logs' => $query->latest()->paginate(25),
+        ]);
     }
 }
 
