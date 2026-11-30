@@ -119,6 +119,7 @@ export const JobsFeedScreen: React.FC = () => {
     setSearchQuery,
     toggleSaveJob,
     savedJobIds,
+    appliedJobIds,
     isLoadingJobs,
   } = useApp();
   const [candStats, setCandStats] = useState<any>(null);
@@ -236,9 +237,9 @@ export const JobsFeedScreen: React.FC = () => {
           </View>
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
             {[
-              { label: 'Applied', val: candStats?.applied_jobs ?? 0 },
+              { label: 'Applied', val: Math.max(candStats?.applied_jobs ?? 0, appliedJobIds.length) },
               { label: 'Shortlisted', val: candStats?.shortlisted ?? 0 },
-              { label: 'Saved', val: candStats?.saved_jobs ?? 0 },
+              { label: 'Saved', val: Math.max(candStats?.saved_jobs ?? 0, savedJobIds.length) },
             ].map((item) => (
               <View key={item.label} style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 10, padding: 8, alignItems: 'center' }}>
                 <Text style={{ color: '#FFFFFF', fontSize: 16, fontWeight: '900' }}>{item.val}</Text>
