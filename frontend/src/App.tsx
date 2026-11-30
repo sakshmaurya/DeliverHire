@@ -35,6 +35,7 @@ import { EmployerCandidatesPage } from './pages/employer/EmployerCandidatesPage'
 import { EmployerPricingPage } from './pages/employer/EmployerPricingPage';
 import { EmployerOrdersPage } from './pages/employer/EmployerOrdersPage';
 import { CompanyProfilePage } from './pages/employer/CompanyProfilePage';
+import { EmployerInterviewsPage } from './pages/employer/EmployerInterviewsPage';
 
 // Admin Panel
 import { AdminDashboard } from './pages/admin/AdminDashboard';
@@ -45,6 +46,8 @@ import { AdminCategoriesPage } from './pages/admin/AdminCategoriesPage';
 import { AdminPricingPage } from './pages/admin/AdminPricingPage';
 import { AdminOrdersPage } from './pages/admin/AdminOrdersPage';
 import { AdminFaqTestimonialsPage } from './pages/admin/AdminFaqTestimonialsPage';
+import { AdminSectionPage } from './pages/admin/AdminSectionPages';
+import { AdminLoginPage } from './pages/admin/AdminLoginPage';
 
 // Public Layout Wrapper with Header and Footer
 const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -109,8 +112,10 @@ export const App: React.FC = () => {
           <Route path="/employer/pricing" element={<EmployerPricingPage />} />
           <Route path="/employer/orders" element={<EmployerOrdersPage />} />
           <Route path="/employer/company" element={<CompanyProfilePage />} />
+          <Route path="/employer/interviews" element={<EmployerInterviewsPage />} />
 
           {/* Admin Panel */}
+          <Route path="/admin/login" element={<AdminLoginPage />} />
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/admin/jobs" element={<AdminJobsPage />} />
           <Route path="/admin/employers" element={<AdminEmployersPage />} />
@@ -120,6 +125,13 @@ export const App: React.FC = () => {
           <Route path="/admin/orders" element={<AdminOrdersPage />} />
           <Route path="/admin/enquiries" element={<AdminFaqTestimonialsPage />} />
           <Route path="/admin/content" element={<AdminFaqTestimonialsPage />} />
+          <Route path="/admin/applications" element={<AdminSectionPage section="applications" />} />
+          <Route path="/admin/locations" element={<AdminSectionPage section="locations" />} />
+          <Route path="/admin/subscriptions" element={<AdminSectionPage section="subscriptions" />} />
+          <Route path="/admin/notifications" element={<AdminSectionPage section="notifications" />} />
+          <Route path="/admin/reports" element={<AdminSectionPage section="reports" />} />
+          <Route path="/admin/audit-logs" element={<AdminSectionPage section="auditLogs" />} />
+          <Route path="/admin/settings" element={<AdminSectionPage section="settings" />} />
 
           {/* Fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />
