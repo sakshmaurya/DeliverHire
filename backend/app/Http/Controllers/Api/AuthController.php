@@ -228,5 +228,25 @@ class AuthController extends Controller
             'subscription' => $user->activeSubscription,
         ];
     }
+
+    public function linkCredentials(Request $request)
+    {
+        $user = $request->user();
+        $validated = $request->validate([
+            'email' => 'required|email|unique:users,email,' . $user->id,
+            'password' => 'required|string|min:6',
+        ]);
+
+        $user->update([
+            'email' => $validated['email'],
+            'password' => bcrypt($validated['password']),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Email and password linked to your account.',
+            'user' => $this->formatUserResponse($user),
+        ]);
+    }
 }
 
