@@ -41,6 +41,7 @@ Route::prefix('v1')->group(function () {
         // Common Auth
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
+        Route::post('/auth/link-credentials', [AuthController::class, 'linkCredentials']);
 
         // Shared Notifications
         Route::get('/notifications', [NotificationController::class, 'index']);
@@ -85,26 +86,31 @@ Route::prefix('v1')->group(function () {
             Route::put('/company', [EmployerController::class, 'updateCompany']);
         });
 
-        // Admin Endpoints
+        // Admin Endpoints (Protected by auth:sanctum + role:admin + granular admin_perm)
         Route::middleware('role:admin')->prefix('admin')->group(function () {
             Route::get('/dashboard', [AdminController::class, 'dashboard']);
-            Route::get('/employers', [AdminController::class, 'employers']);
-            Route::patch('/employers/{id}/verify', [AdminController::class, 'verifyEmployer']);
-            Route::get('/candidates', [AdminController::class, 'candidates']);
-            Route::get('/jobs', [AdminController::class, 'jobs']);
-            Route::patch('/jobs/{id}/feature', [AdminController::class, 'toggleJobFeature']);
-            Route::patch('/jobs/{id}/status', [AdminController::class, 'updateJobStatus']);
-            Route::get('/categories', [AdminController::class, 'categories']);
-            Route::post('/categories', [AdminController::class, 'storeCategory']);
-            Route::get('/pricing', [AdminController::class, 'pricingPlans']);
-            Route::put('/pricing/{id}', [AdminController::class, 'updatePricingPlan']);
-            Route::get('/orders', [AdminController::class, 'orders']);
-            Route::get('/enquiries', [AdminController::class, 'enquiries']);
-            Route::patch('/enquiries/{id}/status', [AdminController::class, 'updateEnquiryStatus']);
-            Route::get('/faqs', [AdminController::class, 'faqs']);
-            Route::post('/faqs', [AdminController::class, 'storeFaq']);
-            Route::delete('/faqs/{id}', [AdminController::class, 'deleteFaq']);
-            Route::get('/testimonials', [AdminController::class, 'testimonials']);
+            Route::get('/employers', [AdminController::class, 'employers'])->middleware('admin_perm:employers');
+            Route::patch('/employers/{id}/verify', [AdminController::class, 'verifyEmployer'])->middleware('admin_perm:employers');
+            Route::get('/candidates', [AdminController::class, 'candidates'])->middleware('admin_perm:super_admin');
+            Route::get('/jobs', [AdminController::class, 'jobs'])->middleware('admin_perm:jobs');
+            Route::patch('/jobs/{id}/feature', [AdminController::class, 'toggleJobFeature'])->middleware('admin_perm:jobs');
+            Route::patch('/jobs/{id}/status', [AdminController::class, 'updateJobStatus'])->middleware('admin_perm:jobs');
+            Route::get('/categories', [AdminController::class, 'categories'])->middleware('admin_perm:categories');
+            Route::post('/categories', [AdminController::class, 'storeCategory'])->middleware('admin_perm:categories');
+            Route::get('/pricing', [AdminController::class, 'pricingPlans'])->middleware('admin_perm:pricing');
+            Route::put('/pricing/{id}', [AdminController::class, 'updatePricingPlan'])->middleware('admin_perm:pricing');
+            Route::get('/orders', [AdminController::class, 'orders'])->middleware('admin_perm:orders');
+            Route::get('/enquiries', [AdminController::class, 'enquiries'])->middleware('admin_perm:enquiries');
+            Route::patch('/enquiries/{id}/status', [AdminController::class, 'updateEnquiryStatus'])->middleware('admin_perm:enquiries');
+            Route::get('/faqs', [AdminController::class, 'faqs'])->middleware('admin_perm:faqs');
+            Route::post('/faqs', [AdminController::class, 'storeFaq'])->middleware('admin_perm:faqs');
+            Route::delete('/faqs/{id}', [AdminController::class, 'deleteFaq'])->middleware('admin_perm:faqs');
+            Route::get('/testimonials', [AdminController::class, 'testimonials'])->middleware('admin_perm:faqs');
+            Route::get('/applications', [AdminController::class, 'applications'])->middleware('admin_perm:applications');
+            Route::get('/subscriptions', [AdminController::class, 'subscriptions'])->middleware('admin_perm:subscriptions');
+            Route::post('/notifications', [AdminController::class, 'sendNotification'])->middleware('admin_perm:notifications');
+            Route::get('/reports', [AdminController::class, 'reports'])->middleware('admin_perm:reports');
+            Route::get('/audit-logs', [AdminController::class, 'auditLogs'])->middleware('admin_perm:super_admin');
         });
 
     });
