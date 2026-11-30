@@ -116,9 +116,9 @@ export const MenuScreen: React.FC = () => {
         </View>
 
         {/* Bottom Branding */}
-        <View style={styles.bottomBranding}>
+        <View style={[styles.bottomBranding, { gap: 10, paddingVertical: 18 }]}>
           <Logo size="md" subtitle={true} />
-          <Text style={styles.madeWithLove}>India's Verified Delivery Hiring Platform 🛵</Text>
+          <Text style={[styles.madeWithLove, { marginTop: 6 }]}>India's Verified Delivery Hiring Platform 🛵</Text>
         </View>
       </ScrollView>
     </View>
