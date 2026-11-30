@@ -909,4 +909,29 @@ export const api = {
     const res = await apiClient.patch('/notifications/read-all');
     return res.data;
   },
+
+  getAdminApplications: async (params?: Record<string, any>) => {
+    const res = await apiClient.get('/admin/applications', { params });
+    return res.data;
+  },
+
+  getAdminSubscriptions: async (params?: Record<string, any>) => {
+    const res = await apiClient.get('/admin/subscriptions', { params });
+    return res.data;
+  },
+
+  sendAdminNotification: async (payload: { title: string; message: string; target: 'candidate' | 'employer' | 'both' }) => {
+    const res = await apiClient.post('/admin/notifications', payload);
+    return res.data;
+  },
+
+  getAdminReports: async (params?: Record<string, any>) => {
+    const res = await apiClient.get('/admin/reports', { params });
+    return res.data;
+  },
+
+  getAdminAuditLogs: async (params?: Record<string, any>) => {
+    const res = await apiClient.get('/admin/audit-logs', { params });
+    return res.data;
+  },
 };
