@@ -99,7 +99,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     try {
       const fetched = await MobileApi.getJobs({
         search: searchQuery || undefined,
-        city: selectedState !== 'All' ? selectedState : undefined,
+        city: selectedState === 'All' || selectedState === 'All India' ? 'All India' : selectedState,
       });
       if (fetched && fetched.length > 0) {
         setJobs(fetched);
