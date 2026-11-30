@@ -6,7 +6,7 @@ export const Footer: React.FC = () => {
   return (
     <footer className="bg-white border-t border-slate-200 text-slate-600 text-xs py-14 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
-        
+
         {/* Left Column: Official Logo, Support Email & Registered Address (Matches Screenshot 3 & 9) */}
         <div className="lg:col-span-2 space-y-4">
           <Logo variant="dark" className="h-9 w-auto" />
@@ -20,7 +20,7 @@ export const Footer: React.FC = () => {
             <div className="pt-2 text-slate-500 space-y-0.5 text-[11px] leading-relaxed">
               <p className="font-bold text-slate-700">Registered Address:</p>
               <p>1501, 19th Main Rd, Sector 1, HSR Layout,</p>
-              <p>Bangalore, 560102</p>
+              <p>Mumbai, 560102</p>
             </div>
           </div>
         </div>
