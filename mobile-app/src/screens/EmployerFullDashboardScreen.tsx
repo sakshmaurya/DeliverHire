@@ -10,9 +10,8 @@ import { Logo } from '../components/Logo';
 
 export const EmployerFullDashboardScreen: React.FC = () => {
   const { setCurrentStep, userProfile, updateUserProfile } = useApp();
-  const [activeSection, setActiveSection] = useState<'overview' | 'manage' | 'candidates' | 'interviews' | 'analytics' | 'notifications' | 'orders' | 'company'>('overview');
+  const [activeSection, setActiveSection] = useState<'overview' | 'manage' | 'candidates' | 'menu' | 'interviews' | 'analytics' | 'notifications' | 'orders' | 'company'>('overview');
   const [activeTab, setActiveTab] = useState<'all' | 'active' | 'expired'>('active');
-  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
 
   const [stats, setStats] = useState<any>({});
@@ -22,12 +21,23 @@ export const EmployerFullDashboardScreen: React.FC = () => {
   const [notifications, setNotifications] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
   const [candidates, setCandidates] = useState<any[]>([]);
+  const [applicants, setApplicants] = useState<any[]>([]);
+  const [actionLoadingId, setActionLoadingId] = useState<number | null>(null);
+  const [rejectAppId, setRejectAppId] = useState<number | null>(null);
+  const [interviewAppId, setInterviewAppId] = useState<number | null>(null);
+  const [ivDate, setIvDate] = useState('');
+  const [ivMode, setIvMode] = useState<'online' | 'offline' | 'phone'>('online');
+  const [ivLink, setIvLink] = useState('');
+  const [ivNotes, setIvNotes] = useState('');
 
   const [editingJob, setEditingJob] = useState<any | null>(null);
   const [companyName, setCompanyName] = useState(userProfile.name || 'DeliverHire Employer');
   const [companyPhone, setCompanyPhone] = useState(userProfile.phone || '');
   const [companyCity, setCompanyCity] = useState(userProfile.state || 'Mumbai');
   const [savedNotice, setSavedNotice] = useState('');
+  const [empEmail, setEmpEmail] = useState('');
+  const [empPass, setEmpPass] = useState('');
+  const [empCredMsg, setEmpCredMsg] = useState('');
 
   const loadAll = async () => {
     setIsLoading(true);
@@ -42,6 +52,7 @@ export const EmployerFullDashboardScreen: React.FC = () => {
         api.getEmployerCandidates().catch(() => null),
       ]);
       if (dashRes?.stats) setStats(dashRes.stats);
+      if (dashRes?.recent_applications) setApplicants(dashRes.recent_applications);
       if (dashRes?.company) {
         setCompanyName(dashRes.company.company_name || '');
         setCompanyCity(dashRes.company.city || '');
@@ -82,6 +93,40 @@ export const EmployerFullDashboardScreen: React.FC = () => {
     setInterviews((prev) => prev.map((i) => (i.id === id ? { ...i, status: 'cancelled' } : i)));
   };
 
+  const handleUpdateApplicantStatus = async (appId: number, status: 'shortlisted' | 'rejected') => {
+    setActionLoadingId(appId);
+    try {
+      await api.updateApplicationStatus(appId, status);
+      setApplicants((prev) => prev.map((a) => (a.id === appId ? { ...a, status } : a)));
+      setRejectAppId(null);
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
+  const handleScheduleInterview = async () => {
+    if (!interviewAppId || !ivDate) return;
+    setActionLoadingId(interviewAppId);
+    try {
+      await api.scheduleInterview({
+        job_application_id: interviewAppId,
+        scheduled_at: ivDate,
+        mode: ivMode,
+        location_or_link: ivLink,
+        notes: ivNotes,
+      });
+      setApplicants((prev) => prev.map((a) => (a.id === interviewAppId ? { ...a, status: 'interview_scheduled' } : a)));
+      setInterviewAppId(null);
+      setIvDate('');
+      setIvLink('');
+      setIvNotes('');
+      const intRes = await api.getEmployerInterviews().catch(() => null);
+      if (intRes?.interviews) setInterviews(intRes.interviews);
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
   const handleSaveCompany = async () => {
     await api.updateCompany({ company_name: companyName, city: companyCity }).catch(() => {});
     updateUserProfile({ name: companyName, phone: companyPhone, state: companyCity });
@@ -89,18 +134,7 @@ export const EmployerFullDashboardScreen: React.FC = () => {
     setTimeout(() => setSavedNotice(''), 2500);
   };
 
-  const sidebarItems = [
-    { key: 'overview', label: 'Overview', icon: LayoutDashboard, action: () => { setActiveSection('overview'); setSidebarOpen(false); } },
-    { key: 'post', label: 'Post a Job', icon: PlusCircle, action: () => { setSidebarOpen(false); setCurrentStep('post_job'); } },
-    { key: 'manage', label: 'Manage Jobs', icon: Briefcase, action: () => { setActiveSection('manage'); setSidebarOpen(false); } },
-    { key: 'candidates', label: 'Candidate Pool', icon: Users, action: () => { setActiveSection('candidates'); setSidebarOpen(false); } },
-    { key: 'interviews', label: 'Interviews', icon: Calendar, action: () => { setActiveSection('interviews'); setSidebarOpen(false); } },
-    { key: 'analytics', label: 'Analytics & Reports', icon: BarChart3, action: () => { setActiveSection('analytics'); setSidebarOpen(false); } },
-    { key: 'notifications', label: 'Notifications', icon: Bell, action: () => { setActiveSection('notifications'); setSidebarOpen(false); } },
-    { key: 'pricing', label: 'Pricing & Plans', icon: CreditCard, action: () => { setSidebarOpen(false); setCurrentStep('recruiter_dashboard'); } },
-    { key: 'orders', label: 'Order History', icon: FileText, action: () => { setActiveSection('orders'); setSidebarOpen(false); } },
-    { key: 'company', label: 'Company Profile', icon: Building2, action: () => { setActiveSection('company'); setSidebarOpen(false); } },
-  ];
+
 
   const filteredJobs = jobs.filter((j) => {
     if (activeTab === 'all') return true;
@@ -110,18 +144,14 @@ export const EmployerFullDashboardScreen: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      {/* Top Header with Back & Sidebar Menu Button */}
+      {/* Top Header */}
       <View style={styles.header}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <TouchableOpacity
-            onPress={() => (activeSection !== 'overview' ? setActiveSection('overview') : setCurrentStep('recruiter_dashboard'))}
-            style={styles.backBtn}
-          >
-            <ArrowLeft size={20} color="#0F172A" />
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => setSidebarOpen(!sidebarOpen)} style={styles.backBtn}>
-            <Menu size={22} color="#0F172A" />
-          </TouchableOpacity>
+          {activeSection !== 'overview' && (
+            <TouchableOpacity onPress={() => setActiveSection('overview')} style={styles.backBtn}>
+              <ArrowLeft size={20} color="#0F172A" />
+            </TouchableOpacity>
+          )}
           <Logo size="sm" />
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -132,53 +162,7 @@ export const EmployerFullDashboardScreen: React.FC = () => {
         </View>
       </View>
 
-      {/* Docked Collapsible Sidebar + Main Content (Matching Website) */}
-      <View style={{ flex: 1, flexDirection: 'row' }}>
-        {sidebarOpen && (
-          <View style={{ width: 148, backgroundColor: '#FFFFFF', borderRightWidth: 1, borderRightColor: '#E2E8F0', padding: 10, justifyContent: 'space-between' }}>
-            <View>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' }}>
-                <Text style={{ fontSize: 12, fontWeight: '800', color: '#0F172A' }}>Menu</Text>
-                <TouchableOpacity onPress={() => setSidebarOpen(false)} style={{ padding: 4 }}>
-                  <X size={16} color="#64748B" />
-                </TouchableOpacity>
-              </View>
-              <View style={{ marginTop: 10, gap: 4 }}>
-                {sidebarItems.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = activeSection === item.key;
-                  return (
-                    <TouchableOpacity
-                      key={item.key}
-                      onPress={() => {
-                        item.action();
-                        setSidebarOpen(true);
-                      }}
-                      style={{
-                        flexDirection: 'row', alignItems: 'center', gap: 8,
-                        paddingHorizontal: 10, paddingVertical: 9, borderRadius: 10,
-                        backgroundColor: isActive ? '#F97316' : 'transparent',
-                      }}
-                    >
-                      <Icon size={15} color={isActive ? '#FFFFFF' : '#475569'} />
-                      <Text style={{ fontSize: 12, fontWeight: isActive ? '800' : '600', color: isActive ? '#FFFFFF' : '#1E293B' }} numberOfLines={1}>
-                        {item.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-            <TouchableOpacity
-              onPress={() => setCurrentStep('role_select')}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 10, borderTopWidth: 1, borderTopColor: '#F1F5F9' }}
-            >
-              <LogOut size={15} color="#DC2626" />
-              <Text style={{ fontSize: 12, fontWeight: '700', color: '#DC2626' }}>Sign Out</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-
+      {/* Full-Width Main Content */}
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {isLoading ? (
           <View style={{ padding: 40, alignItems: 'center' }}>
@@ -375,6 +359,46 @@ export const EmployerFullDashboardScreen: React.FC = () => {
 
         {!isLoading && activeSection === 'candidates' && (
           <View style={{ gap: 10 }}>
+            {applicants.length > 0 && (
+              <View style={{ gap: 10, marginBottom: 8 }}>
+                <Text style={styles.postsHeading}>Job Applicants ({applicants.length})</Text>
+                {applicants.map((app) => (
+                  <View key={app.id} style={styles.consoleCard}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Text style={styles.jobTitle}>{app.user?.candidate_profile?.full_name || app.user?.name || 'Applicant'}</Text>
+                      <View style={{ backgroundColor: '#FFF7ED', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 }}>
+                        <Text style={{ fontSize: 10, fontWeight: '800', color: '#C2410C', textTransform: 'capitalize' }}>{app.status || 'applied'}</Text>
+                      </View>
+                    </View>
+                    <Text style={styles.jobLoc}>{app.job_posting?.title || 'Job Application'}</Text>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
+                      <TouchableOpacity
+                        disabled={actionLoadingId === app.id}
+                        onPress={() => handleUpdateApplicantStatus(app.id, 'shortlisted')}
+                        style={[styles.viewPlansBtn, { paddingVertical: 6, paddingHorizontal: 10, backgroundColor: '#F0FDF4', borderColor: '#BBF7D0' }]}
+                      >
+                        <Text style={{ fontSize: 11, fontWeight: '700', color: '#15803D' }}>Shortlist</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        disabled={actionLoadingId === app.id}
+                        onPress={() => setInterviewAppId(app.id)}
+                        style={[styles.postJobBtn, { paddingVertical: 6, paddingHorizontal: 10 }]}
+                      >
+                        <Text style={{ fontSize: 11, fontWeight: '700', color: '#FFFFFF' }}>Schedule Interview</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        disabled={actionLoadingId === app.id}
+                        onPress={() => setRejectAppId(app.id)}
+                        style={[styles.viewPlansBtn, { paddingVertical: 6, paddingHorizontal: 10, backgroundColor: '#FEF2F2', borderColor: '#FECACA' }]}
+                      >
+                        <Text style={{ fontSize: 11, fontWeight: '700', color: '#DC2626' }}>Reject</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
+
             <Text style={styles.postsHeading}>Candidate Pool ({candidates.length})</Text>
             <Text style={styles.consoleSub}>Verified delivery & frontline candidates ready to hire.</Text>
             {candidates.map((c) => (
@@ -517,9 +541,74 @@ export const EmployerFullDashboardScreen: React.FC = () => {
             <TouchableOpacity onPress={handleSaveCompany} style={[styles.postJobBtn, { justifyContent: 'center', marginTop: 6 }]}>
               <Text style={styles.postJobText}>Update Company Profile</Text>
             </TouchableOpacity>
+
+            <View style={{ borderTopWidth: 1, borderTopColor: '#E2E8F0', paddingTop: 12, marginTop: 8, gap: 8 }}>
+              <Text style={styles.jobTitle}>Account Login (Email & Password)</Text>
+              {empCredMsg ? <Text style={{ fontSize: 12, fontWeight: '700', color: '#F97316' }}>{empCredMsg}</Text> : null}
+              <TextInput value={empEmail} onChangeText={setEmpEmail} placeholder="Employer email" style={styles.input} />
+              <TextInput value={empPass} onChangeText={setEmpPass} placeholder="Set password (min 6 chars)" secureTextEntry style={styles.input} />
+              <TouchableOpacity
+                onPress={async () => {
+                  if (!empEmail.trim() || empPass.length < 6) { setEmpCredMsg('Enter valid email & min 6-char password.'); return; }
+                  const res = await api.linkCredentials(empEmail.trim(), empPass).catch(() => null);
+                  setEmpCredMsg(res?.success ? '✓ Email & Password linked!' : 'Failed to link.');
+                }}
+                style={[styles.viewPlansBtn, { alignItems: 'center', backgroundColor: '#0F172A' }]}
+              >
+                <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '800' }}>Save Email & Password</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         )}
+        {!isLoading && activeSection === 'menu' && (
+          <View style={{ gap: 10 }}>
+            <Text style={styles.postsHeading}>Employer Menu</Text>
+            {[
+              { label: 'Interviews', sub: 'View & manage scheduled interviews', action: () => setActiveSection('interviews') },
+              { label: 'Analytics & Reports', sub: 'Recruitment funnel & conversion rate', action: () => setActiveSection('analytics') },
+              { label: 'Pricing & Plans', sub: 'Upgrade plan & job posting credits', action: () => setCurrentStep('recruiter_dashboard') },
+              { label: 'Order History', sub: 'GST invoices & payment receipts', action: () => setActiveSection('orders') },
+              { label: 'Company Profile', sub: 'Edit company details & GSTIN', action: () => setActiveSection('company') },
+            ].map((item) => (
+              <TouchableOpacity key={item.label} onPress={item.action} style={styles.consoleCard}>
+                <Text style={styles.jobTitle}>{item.label}</Text>
+                <Text style={styles.jobLoc}>{item.sub}</Text>
+              </TouchableOpacity>
+            ))}
+            <TouchableOpacity
+              onPress={() => setCurrentStep('role_select')}
+              style={[styles.consoleCard, { borderColor: '#FECACA', backgroundColor: '#FEF2F2' }]}
+            >
+              <Text style={{ fontSize: 14, fontWeight: '800', color: '#DC2626' }}>Sign Out</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
       </ScrollView>
+
+      {/* Mobile-First 4-Tab Bottom Navigation Bar */}
+      <View style={{ flexDirection: 'row', backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#E2E8F0', paddingVertical: 8 }}>
+        {[
+          { key: 'overview', label: 'Overview', icon: LayoutDashboard },
+          { key: 'manage', label: 'Jobs', icon: Briefcase },
+          { key: 'candidates', label: 'Candidates', icon: Users },
+          { key: 'menu', label: 'Menu', icon: Menu },
+        ].map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeSection === tab.key;
+          return (
+            <TouchableOpacity
+              key={tab.key}
+              onPress={() => setActiveSection(tab.key as any)}
+              style={{ flex: 1, alignItems: 'center', gap: 3 }}
+            >
+              <Icon size={20} color={isActive ? '#F97316' : '#64748B'} />
+              <Text style={{ fontSize: 11, fontWeight: isActive ? '800' : '600', color: isActive ? '#F97316' : '#64748B' }}>
+                {tab.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
       </View>
 
       {/* Edit Job Modal */}
@@ -535,6 +624,58 @@ export const EmployerFullDashboardScreen: React.FC = () => {
               </TouchableOpacity>
               <TouchableOpacity onPress={handleSaveJobEdit} style={[styles.postJobBtn, { flex: 1, justifyContent: 'center' }]}>
                 <Text style={styles.postJobText}>Save Changes</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Reject Confirmation Modal */}
+      <Modal visible={!!rejectAppId} transparent animationType="fade" onRequestClose={() => setRejectAppId(null)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.5)', justifyContent: 'center', padding: 20 }}>
+          <View style={styles.consoleCard}>
+            <Text style={styles.postsHeading}>Reject Applicant?</Text>
+            <Text style={styles.consoleSub}>Are you sure you want to reject this application?</Text>
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
+              <TouchableOpacity onPress={() => setRejectAppId(null)} style={[styles.viewPlansBtn, { flex: 1, alignItems: 'center' }]}>
+                <Text style={styles.viewPlansText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => rejectAppId && handleUpdateApplicantStatus(rejectAppId, 'rejected')}
+                style={[styles.postJobBtn, { flex: 1, justifyContent: 'center', backgroundColor: '#DC2626' }]}
+              >
+                <Text style={styles.postJobText}>Confirm Reject</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Schedule Interview Modal */}
+      <Modal visible={!!interviewAppId} transparent animationType="fade" onRequestClose={() => setInterviewAppId(null)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.5)', justifyContent: 'center', padding: 20 }}>
+          <View style={styles.consoleCard}>
+            <Text style={styles.postsHeading}>Schedule Interview</Text>
+            <TextInput value={ivDate} onChangeText={setIvDate} placeholder="YYYY-MM-DD HH:MM (e.g. 2026-12-01 11:00)" style={styles.input} />
+            <View style={{ flexDirection: 'row', gap: 6 }}>
+              {(['online', 'offline', 'phone'] as const).map((m) => (
+                <TouchableOpacity
+                  key={m}
+                  onPress={() => setIvMode(m)}
+                  style={{ flex: 1, paddingVertical: 8, borderRadius: 10, alignItems: 'center', backgroundColor: ivMode === m ? '#F97316' : '#F1F5F9' }}
+                >
+                  <Text style={{ fontSize: 12, fontWeight: '700', color: ivMode === m ? '#FFFFFF' : '#475569', textTransform: 'capitalize' }}>{m}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            <TextInput value={ivLink} onChangeText={setIvLink} placeholder="Meeting link or Mumbai address" style={styles.input} />
+            <TextInput value={ivNotes} onChangeText={setIvNotes} placeholder="Notes (optional)" style={styles.input} />
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
+              <TouchableOpacity onPress={() => setInterviewAppId(null)} style={[styles.viewPlansBtn, { flex: 1, alignItems: 'center' }]}>
+                <Text style={styles.viewPlansText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={handleScheduleInterview} style={[styles.postJobBtn, { flex: 1, justifyContent: 'center' }]}>
+                <Text style={styles.postJobText}>Confirm</Text>
               </TouchableOpacity>
             </View>
           </View>
