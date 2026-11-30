@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { api } from '../services/api';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { Header } from '../components/Header';
@@ -6,8 +7,17 @@ import { CheckCheck, Phone, MessageCircle, Building2, MapPin, ChevronRight } fro
 
 export const AppliesScreen: React.FC = () => {
   const { appliedJobIds, jobs, callHr, chatWhatsapp, setSelectedJob, setCurrentTab } = useApp();
+  const [liveApps, setLiveApps] = useState<any[]>([]);
 
-  const appliedJobs = jobs.filter((j) => appliedJobIds.includes(j.id));
+  useEffect(() => {
+    api.getCandidateApplications()
+      .then((res) => { if (res?.applications) setLiveApps(res.applications); })
+      .catch(() => {});
+  }, []);
+
+  const appliedJobs = liveApps.length > 0
+    ? liveApps.map((a: any) => a.job_posting || a).filter(Boolean)
+    : jobs.filter((j) => appliedJobIds.includes(j.id));
 
   return (
     <View style={styles.container}>
