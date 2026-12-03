@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { api } from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
 import { JobPosting } from '../../types';
 import {
@@ -26,6 +27,7 @@ import {
 } from 'lucide-react';
 
 export const EmployerDashboard: React.FC = () => {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [data, setData] = useState<any>(null);
@@ -158,8 +160,10 @@ export const EmployerDashboard: React.FC = () => {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
 
             <div className="space-y-2">
-              <div className="flex items-center gap-3">
-                <span className="text-xs font-black uppercase tracking-wider text-slate-400">Recruiter Console</span>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-xs font-black uppercase tracking-wider text-slate-400">
+                  {user?.company?.company_name || user?.name || 'Recruiter Console'}
+                </span>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-50 text-orange-950 border border-orange-200">
                   <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse"></span>
                   {stats.plan_name || 'Active Plan'}
