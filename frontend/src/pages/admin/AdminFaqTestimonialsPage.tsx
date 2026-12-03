@@ -27,7 +27,7 @@ export const AdminFaqTestimonialsPage: React.FC = () => {
 
   const handleAddFaq = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await api.submitEnquiry({ ...newFaq, full_name: 'Admin', email: 'admin@lokaljobs.com', phone: '0000', message: 'Faq' });
+    const res = await api.submitEnquiry({ ...newFaq, full_name: 'Admin', email: 'admin@deliverhire.com', phone: '0000', message: 'Faq' });
     setNotice('FAQ item added.');
     setShowFaqModal(false);
     setNewFaq({ category: 'employer', question: '', answer: '' });

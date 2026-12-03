@@ -245,7 +245,7 @@ class AuthController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Email and password linked to your account.',
-            'user' => $this->formatUserResponse($user),
+            'user' => $this->formatUserData($user),
         ]);
     }
 }

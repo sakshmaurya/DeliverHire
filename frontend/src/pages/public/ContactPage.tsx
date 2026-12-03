@@ -62,8 +62,8 @@ export const ContactPage: React.FC = () => {
                   </div>
                   <div>
                     <p className="font-bold text-slate-900">Email Inquiries</p>
-                    <p>support@getlokalapp.com</p>
-                    <p>enterprise@getlokalapp.com</p>
+                    <p>support@deliverhire.com</p>
+                    <p>enterprise@deliverhire.com</p>
                   </div>
                 </div>
 

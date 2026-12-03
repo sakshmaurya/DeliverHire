@@ -36,7 +36,7 @@ export const RefundPolicyPage: React.FC = () => (
       <h3 className="text-base font-bold text-slate-900 pt-4">1. Subscription Credits</h3>
       <p>Employer subscription plans provide instant access to candidate contacts and top featured placements. If an employer experiences technical failure where jobs cannot be posted, credits are extended or refunded upon review within 7 working days.</p>
       <h3 className="text-base font-bold text-slate-900 pt-4">2. Cancellation</h3>
-      <p>Subscriptions do not auto-renew without authorization. You may request cancellation by emailing billing@lokaljobs.com.</p>
+      <p>Subscriptions do not auto-renew without authorization. You may request cancellation by emailing billing@deliverhire.com.</p>
     </div>
   </div>
 );

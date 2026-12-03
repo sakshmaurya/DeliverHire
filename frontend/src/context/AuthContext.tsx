@@ -117,7 +117,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (demoRole === 'employer') {
       email = 'employer@quickexpress.com';
     } else if (demoRole === 'admin') {
-      email = 'admin@lokaljobs.com';
+      email = 'admin@deliverhire.com';
     }
 
     try {

@@ -56,7 +56,7 @@ class CandidateController extends Controller
             !empty($profile->highest_education),
             $profile->experience_months !== null,
             !empty($profile->skills),
-            !empty($profile->resume_url),
+            !empty($profile->resume_path),
         ];
         $filledCount = count(array_filter($completionFields));
         $profileCompletion = (int) round(($filledCount / count($completionFields)) * 100);
@@ -155,7 +155,7 @@ class CandidateController extends Controller
 
         $profile = $user->candidateProfile;
         if ($profile) {
-            $profile->update(['resume_url' => $path]);
+            $profile->update(['resume_path' => $path]);
         }
 
         return response()->json([
