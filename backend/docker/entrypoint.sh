@@ -22,6 +22,7 @@ fi
 php artisan config:cache
 php artisan route:cache
 
-chmod -R 775 storage bootstrap/cache
+chown -R www-data:www-data database storage bootstrap/cache
+chmod -R 775 database storage bootstrap/cache
 
 exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
