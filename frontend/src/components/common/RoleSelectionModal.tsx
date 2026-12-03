@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, ArrowRight, Smartphone, Building2, Sparkles, Check } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import { triggerAppRedirection, isMobileDevice } from '../../utils/appRedirection';
 
 export type RoleModalType = 'login' | 'create_job';
@@ -19,6 +20,7 @@ export const RoleSelectionModal: React.FC<RoleSelectionModalProps> = ({
   onOpenAppRedirect,
 }) => {
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
   const [selectedRole, setSelectedRole] = useState<'candidate' | 'employer'>('employer');
 
   if (!isOpen) return null;
@@ -34,7 +36,7 @@ export const RoleSelectionModal: React.FC<RoleSelectionModalProps> = ({
         navigate('/download-app');
       }
     } else {
-      if (type === 'login') {
+      if (type === 'login' || !isAuthenticated) {
         navigate('/login');
       } else {
         navigate('/employer/jobs/create');
