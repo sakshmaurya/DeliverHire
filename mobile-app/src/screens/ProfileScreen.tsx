@@ -182,9 +182,9 @@ export const ProfileScreen: React.FC = () => {
             {editSection === 'about' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxHeight: '60vh', overflowY: 'auto' }}>
                 <input value={draftName} onChange={(e) => setDraftName(e.target.value)} placeholder="Full Name" style={{ border: '1px solid #CBD5E1', borderRadius: 10, padding: '8px 12px', fontSize: 14 }} />
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <input value={draftAge} onChange={(e) => setDraftAge(e.target.value)} placeholder="Age (e.g. 24)" style={{ flex: 1, border: '1px solid #CBD5E1', borderRadius: 10, padding: '8px 12px', fontSize: 14 }} />
-                  <input value={draftPassingYear} onChange={(e) => setDraftPassingYear(e.target.value)} placeholder="Passing Year (e.g. 2022)" style={{ flex: 1, border: '1px solid #CBD5E1', borderRadius: 10, padding: '8px 12px', fontSize: 14 }} />
+                <div style={{ display: 'flex', gap: 8, width: '100%' }}>
+                  <input value={draftAge} onChange={(e) => setDraftAge(e.target.value)} placeholder="Age (e.g. 24)" style={{ flex: 1, minWidth: 0, width: '100%', border: '1px solid #CBD5E1', borderRadius: 10, padding: '8px 12px', fontSize: 14 }} />
+                  <input value={draftPassingYear} onChange={(e) => setDraftPassingYear(e.target.value)} placeholder="Passing Year (e.g. 2022)" style={{ flex: 1, minWidth: 0, width: '100%', border: '1px solid #CBD5E1', borderRadius: 10, padding: '8px 12px', fontSize: 14 }} />
                 </div>
                 <div>
                   <div style={{ fontSize: 12, fontWeight: 700, color: '#475569', marginBottom: 4 }}>Gender</div>
@@ -403,7 +403,7 @@ _Verified Delivery Candidate on DeliverHire App_`;
         <View style={styles.sectionCard}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>About Me</Text>
-            <TouchableOpacity onPress={() => openEditSection('about')} activeOpacity={0.7} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <TouchableOpacity onPress={() => openEditSection('about')} activeOpacity={0.7} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: '#FFF7ED', borderWidth: 1, borderColor: '#FED7AA', flexShrink: 0 }}>
               <Edit2 size={14} color="#F97316" />
               <Text style={{ fontSize: 13, fontWeight: '600', color: '#F97316' }}>Edit</Text>
             </TouchableOpacity>
@@ -596,9 +596,9 @@ _Verified Delivery Candidate on DeliverHire App_`;
             {editSection === 'about' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxHeight: '60vh', overflowY: 'auto' }}>
                 <input value={draftName} onChange={(e) => setDraftName(e.target.value)} placeholder="Full Name" style={{ border: '1px solid #CBD5E1', borderRadius: 10, padding: '8px 12px', fontSize: 14 }} />
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <input value={draftAge} onChange={(e) => setDraftAge(e.target.value)} placeholder="Age (e.g. 24)" style={{ flex: 1, border: '1px solid #CBD5E1', borderRadius: 10, padding: '8px 12px', fontSize: 14 }} />
-                  <input value={draftPassingYear} onChange={(e) => setDraftPassingYear(e.target.value)} placeholder="Passing Year (e.g. 2022)" style={{ flex: 1, border: '1px solid #CBD5E1', borderRadius: 10, padding: '8px 12px', fontSize: 14 }} />
+                <div style={{ display: 'flex', gap: 8, width: '100%' }}>
+                  <input value={draftAge} onChange={(e) => setDraftAge(e.target.value)} placeholder="Age (e.g. 24)" style={{ flex: 1, minWidth: 0, width: '100%', border: '1px solid #CBD5E1', borderRadius: 10, padding: '8px 12px', fontSize: 14 }} />
+                  <input value={draftPassingYear} onChange={(e) => setDraftPassingYear(e.target.value)} placeholder="Passing Year (e.g. 2022)" style={{ flex: 1, minWidth: 0, width: '100%', border: '1px solid #CBD5E1', borderRadius: 10, padding: '8px 12px', fontSize: 14 }} />
                 </div>
                 <div>
                   <div style={{ fontSize: 12, fontWeight: 700, color: '#475569', marginBottom: 4 }}>Gender</div>

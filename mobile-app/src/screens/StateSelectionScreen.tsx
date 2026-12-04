@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image, ScrollView } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { STATES_LIST } from '../data/mockJobs';
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck, MapPin } from 'lucide-react';
 
 export const StateSelectionScreen: React.FC = () => {
   const { setSelectedState, setLocality, updateUserProfile, setCurrentStep } = useApp();
@@ -33,11 +33,7 @@ export const StateSelectionScreen: React.FC = () => {
               activeOpacity={0.7}
             >
               <View style={styles.iconContainer}>
-                <Image
-                  source={{ uri: st.iconImage }}
-                  style={styles.monumentImg}
-                  resizeMode="contain"
-                />
+                <MapPin size={28} color="#F97316" />
               </View>
               <Text style={styles.stateName}>{st.name}</Text>
             </TouchableOpacity>

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image, ActivityIndicator } from 'react-native';
 import { useApp } from '../context/AppContext';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Briefcase, Building2 } from 'lucide-react';
 
 export const RoleSelectionScreen: React.FC = () => {
   const { roleLookingFor, setRoleLookingFor, userProfile, setCurrentStep, setCurrentTab } = useApp();
@@ -50,11 +50,9 @@ export const RoleSelectionScreen: React.FC = () => {
             activeOpacity={0.85}
           >
             <View style={styles.cardLeft}>
-              <Image
-                source={{ uri: '/assets/reference/avatar_job_seeker.png' }}
-                style={styles.avatarImg}
-                resizeMode="cover"
-              />
+              <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#FED7AA' }}>
+                <Briefcase size={24} color="#F97316" />
+              </View>
               <View>
                 <Text style={styles.roleTitle}>I'm a Job Seeker</Text>
                 <Text style={{ fontSize: 12, color: '#64748B', marginTop: 2 }}>Login to find jobs near you</Text>
@@ -72,11 +70,9 @@ export const RoleSelectionScreen: React.FC = () => {
             activeOpacity={0.85}
           >
             <View style={styles.cardLeft}>
-              <Image
-                source={{ uri: '/assets/reference/avatar_recruiter.png' }}
-                style={styles.avatarImg}
-                resizeMode="cover"
-              />
+              <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#FED7AA' }}>
+                <Building2 size={24} color="#F97316" />
+              </View>
               <View>
                 <Text style={styles.roleTitle}>I'm an Employer</Text>
                 <Text style={{ fontSize: 12, color: '#64748B', marginTop: 2 }}>Login to manage your job listings</Text>

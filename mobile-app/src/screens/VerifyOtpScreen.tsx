@@ -6,10 +6,12 @@ import { Logo } from '../components/Logo';
 
 export const VerifyOtpScreen: React.FC = () => {
   const { userProfile, updateUserProfile, setCurrentStep, setCurrentTab, roleLookingFor } = useApp();
-  const [otp, setOtp] = useState(['', '', '', '']);
+  const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [timer, setTimer] = useState(30);
   const [isLoading, setIsLoading] = useState(false);
   const inputRefs = [
+    useRef<any>(null),
+    useRef<any>(null),
     useRef<any>(null),
     useRef<any>(null),
     useRef<any>(null),
@@ -30,7 +32,7 @@ export const VerifyOtpScreen: React.FC = () => {
     setOtp(newOtp);
 
     // Auto advance to next input
-    if (val && index < 3) {
+    if (val && index < 5) {
       inputRefs[index + 1].current?.focus();
     }
   };
@@ -42,34 +44,34 @@ export const VerifyOtpScreen: React.FC = () => {
   };
 
   const handleAutoFill = () => {
-    setOtp(['1', '2', '3', '4']);
+    setOtp(['1', '2', '3', '4', '5', '6']);
   };
 
   const handleResendOtp = () => {
     if (timer > 0) return;
     setTimer(30);
-    setOtp(['', '', '', '']);
-    alert(`A fresh 4-digit OTP has been sent to +91 ${userProfile.phone || ''}`);
+    setOtp(['', '', '', '', '', '']);
+    alert(`A fresh 6-digit OTP has been sent to +91 ${userProfile.phone || ''}`);
   };
 
   const handleVerify = () => {
     const enteredOtp = otp.join('');
-    if (enteredOtp.length < 4) {
-      alert('Please enter complete 4-digit OTP');
+    if (enteredOtp.length < 6) {
+      alert('Please enter complete 6-digit OTP');
       return;
     }
 
     // Mark user as logged in & registered
     updateUserProfile({ isRegistered: true });
 
-    // Step 3 after Verify OTP: Always go to "Choose what are you looking for"
-    if (roleLookingFor === 'hire') {
+    // Step 3 after Verify OTP: Require basic details if not filled yet
+    if (!userProfile.name) {
+      setCurrentStep('onboarding_profile');
+    } else if (roleLookingFor === 'hire') {
       setCurrentStep('recruiter_dashboard');
-    } else if (userProfile.name) {
+    } else {
       setCurrentTab('jobs');
       setCurrentStep('main');
-    } else {
-      setCurrentStep('onboarding_profile');
     }
   };
 
@@ -158,7 +160,7 @@ export const VerifyOtpScreen: React.FC = () => {
         {/* Demo Fast Fill Banner */}
         <TouchableOpacity style={styles.demoBanner} onPress={handleAutoFill} activeOpacity={0.85}>
           <CheckCircle2 size={16} color="#16A34A" />
-          <Text style={styles.demoBannerText}>Auto-fill Demo Code (1234)</Text>
+          <Text style={styles.demoBannerText}>Auto-fill Demo Code (123456)</Text>
         </TouchableOpacity>
 
         {/* Resend OTP Section */}
@@ -297,9 +299,11 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   otpBoxWrapper: {
-    width: 62,
-    height: 64,
-    borderRadius: 14,
+    flex: 1,
+    minWidth: 40,
+    maxWidth: 48,
+    height: 52,
+    borderRadius: 12,
     borderWidth: 2,
     borderColor: '#E2E8F0',
     backgroundColor: '#F8FAFC',

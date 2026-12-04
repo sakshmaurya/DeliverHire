@@ -1,22 +1,55 @@
 package com.lokaljobsrn
 
-import com.facebook.react.ReactActivity
-import com.facebook.react.ReactActivityDelegate
-import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
-import com.facebook.react.defaults.DefaultReactActivityDelegate
+import android.annotation.SuppressLint
+import android.os.Bundle
+import android.webkit.GeolocationPermissions
+import android.webkit.WebChromeClient
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AppCompatActivity
 
-class MainActivity : ReactActivity() {
+class MainActivity : AppCompatActivity() {
 
-  /**
-   * Returns the name of the main component registered from JavaScript. This is used to schedule
-   * rendering of the component.
-   */
-  override fun getMainComponentName(): String = "LokalJobsRN"
+  private lateinit var webView: WebView
 
-  /**
-   * Returns the instance of the [ReactActivityDelegate]. We use [DefaultReactActivityDelegate]
-   * which allows you to enable New Architecture with a single boolean flags [fabricEnabled]
-   */
-  override fun createReactActivityDelegate(): ReactActivityDelegate =
-      DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)
+  @SuppressLint("SetJavaScriptEnabled")
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+
+    webView = WebView(this).apply {
+      settings.javaScriptEnabled = true
+      settings.domStorageEnabled = true
+      settings.allowFileAccess = true
+      settings.allowContentAccess = true
+      @Suppress("DEPRECATION")
+      settings.allowUniversalAccessFromFileURLs = true
+      settings.cacheMode = WebSettings.LOAD_DEFAULT
+      settings.setGeolocationEnabled(true)
+      webViewClient = WebViewClient()
+      webChromeClient = object : WebChromeClient() {
+        override fun onGeolocationPermissionsShowPrompt(
+          origin: String?,
+          callback: GeolocationPermissions.Callback?
+        ) {
+          callback?.invoke(origin, true, false)
+        }
+      }
+    }
+
+    setContentView(webView)
+    webView.loadUrl("file:///android_asset/index.html")
+
+    onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+      override fun handleOnBackPressed() {
+        if (webView.canGoBack()) {
+          webView.goBack()
+        } else {
+          isEnabled = false
+          onBackPressedDispatcher.onBackPressed()
+        }
+      }
+    })
+  }
 }

@@ -5,20 +5,8 @@
 import { JobItem, UserProfile } from '../types';
 import { MOCK_JOBS } from '../data/mockJobs';
 
-// Determine API base url (Android emulator uses 10.0.2.2 or current host on web/device)
-const getBaseUrl = (): string => {
-  if (typeof window !== 'undefined' && window.location && window.location.hostname) {
-    const host = window.location.hostname;
-    if (host === 'localhost' || host === '127.0.0.1') {
-      return 'http://localhost:8000/api/v1';
-    }
-    // If accessing from phone on same LAN, route to backend port 8000
-    return `http://${host}:8000/api/v1`;
-  }
-  return 'http://10.0.2.2:8000/api/v1';
-};
-
-export const API_BASE_URL = getBaseUrl();
+// Production Render backend API URL
+export const API_BASE_URL = 'https://deliverhr-api.onrender.com/api/v1';
 
 // Storage keys
 const TOKEN_KEY = 'deliverhire_auth_token';

@@ -309,8 +309,8 @@ export const EmployerFullDashboardScreen: React.FC = () => {
 
         {!isLoading && activeSection === 'manage' && (
           <View style={{ gap: 12 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <View>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+              <View style={{ flex: 1, minWidth: 180 }}>
                 <Text style={styles.postsHeading}>Manage Job Postings</Text>
                 <Text style={styles.consoleSub}>Track active listings, applicants, and vacancies.</Text>
               </View>
@@ -509,7 +509,16 @@ export const EmployerFullDashboardScreen: React.FC = () => {
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
                   <Text style={{ fontSize: 14, fontWeight: '900', color: '#F97316' }}>₹{ord.amount}</Text>
                   <TouchableOpacity
-                    onPress={() => alert(`Invoice ${ord.id} downloaded!`)}
+                    onPress={() => {
+                      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Invoice ${ord.id}</title></head><body style="font-family:sans-serif;padding:24px;max-width:520px;margin:auto;"><h2>DeliverHire Tax Invoice</h2><p><b>Order ID:</b> ${ord.id}</p><p><b>Plan:</b> ${ord.plan}</p><p><b>City:</b> ${ord.city}</p><p><b>Amount Paid:</b> ₹${ord.amount}</p><p><b>Status:</b> Paid</p></body></html>`;
+                      const blob = new Blob([html], { type: 'text/html' });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = `Invoice-${ord.id}.html`;
+                      a.click();
+                      URL.revokeObjectURL(url);
+                    }}
                     style={[styles.viewPlansBtn, { paddingVertical: 6, paddingHorizontal: 12 }]}
                   >
                     <Text style={{ fontSize: 11, fontWeight: '700', color: '#0F172A' }}>⬇ Invoice</Text>

@@ -385,7 +385,7 @@ export const OnboardingProfileScreen: React.FC = () => {
     } else if (activeStep === 2) {
       setActiveStep(1);
     } else {
-      if (userProfile.isRegistered) {
+      if (userProfile.isRegistered && userProfile.name) {
         setCurrentTab('profile');
         setCurrentStep('main');
       } else {
