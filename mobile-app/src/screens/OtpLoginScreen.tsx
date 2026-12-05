@@ -6,7 +6,7 @@ import { Logo } from '../components/Logo';
 
 export const OtpLoginScreen: React.FC = () => {
   const { userProfile, updateUserProfile, setCurrentStep, roleLookingFor } = useApp();
-  const [phone, setPhone] = useState(userProfile.phone || '');
+  const [phone, setPhone] = useState('');
   const [agreed, setAgreed] = useState(true);
 
   const handleSendOtp = () => {
@@ -14,7 +14,11 @@ export const OtpLoginScreen: React.FC = () => {
       alert('Please enter a valid 10-digit mobile number');
       return;
     }
-    updateUserProfile({ phone });
+    if (phone !== userProfile.phone) {
+      updateUserProfile({ phone, name: '', isRegistered: false });
+    } else {
+      updateUserProfile({ phone });
+    }
     setCurrentStep('otp_verify');
   };
 
@@ -54,6 +58,11 @@ export const OtpLoginScreen: React.FC = () => {
 
         {/* Hero Title & Subtitle */}
         <View style={styles.headingSection}>
+          <View style={{ alignSelf: 'flex-start', backgroundColor: isHire ? '#FFF7ED' : '#EFF6FF', borderWidth: 1, borderColor: isHire ? '#FED7AA' : '#BFDBFE', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, marginBottom: 8 }}>
+            <Text style={{ fontSize: 11, fontWeight: '800', color: isHire ? '#EA580C' : '#2563EB', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+              {isHire ? 'Employer / Recruiter Login' : 'Job Seeker Login'}
+            </Text>
+          </View>
           <Text style={styles.title}>
             Login / Sign in with OTP
           </Text>
@@ -77,7 +86,7 @@ export const OtpLoginScreen: React.FC = () => {
             <TextInput
               style={styles.phoneInput}
               value={phone}
-              onChangeText={(text) => setPhone(text.replace(/[^0-9]/g, ''))}
+              onChangeText={(text: string) => setPhone(text.replace(/[^0-9]/g, ''))}
               keyboardType="phone-pad"
               maxLength={10}
               placeholder="Enter 10-digit number"
@@ -93,7 +102,7 @@ export const OtpLoginScreen: React.FC = () => {
           </View>
 
           <Text style={styles.inputHelperText}>
-            We'll send a 4-digit verification code (OTP) via SMS
+            We'll send a 6-digit verification code (OTP) via SMS
           </Text>
         </View>
 

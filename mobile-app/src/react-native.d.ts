@@ -36,3 +36,6 @@ declare module 'react-native' {
   };
 }
 
+
+declare module 'lucide-react';
+declare function alert(message?: any): void;

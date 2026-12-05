@@ -444,7 +444,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   countryCode: { fontSize: 14, fontWeight: '600', color: '#0F172A' },
-  phoneInput: { flex: 1, fontSize: 14, color: '#0F172A' },
+  phoneInput: { flex: 1, minWidth: 160, height: 42, fontSize: 15, paddingHorizontal: 10, color: '#0F172A' },
   submitPhoneBtn: { alignSelf: 'flex-end', marginTop: 10 },
   submitPhoneText: { color: '#F97316', fontWeight: '800', fontSize: 14 },
   quickChip: {

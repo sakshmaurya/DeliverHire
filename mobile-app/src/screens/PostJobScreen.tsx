@@ -1107,6 +1107,8 @@ const styles = StyleSheet.create({
   },
   salaryInput: {
     flex: 1,
+    minWidth: 110,
+    width: '100%',
   },
   toText: {
     fontSize: 14,
