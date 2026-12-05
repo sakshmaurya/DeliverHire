@@ -5,12 +5,26 @@ import { ShieldCheck } from 'lucide-react';
 import { Logo } from '../components/Logo';
 
 export const SplashScreen: React.FC = () => {
-  const { setCurrentStep } = useApp();
+  const { setCurrentStep, userProfile, roleLookingFor } = useApp();
+
+  const goNext = () => {
+    try {
+      const raw = window.localStorage?.getItem('deliverhire_user_profile');
+      const savedRole = window.localStorage?.getItem('deliverhire_role') || roleLookingFor;
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.isRegistered && parsed?.name) {
+          setCurrentStep(savedRole === 'hire' ? 'recruiter_dashboard' : 'main');
+          return;
+        }
+      }
+    } catch {}
+    const prompted = typeof window !== 'undefined' && window.localStorage?.getItem('deliverhire_notification_prompted') === 'true';
+    setCurrentStep(prompted ? 'state_select' : 'notification_prompt');
+  };
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setCurrentStep('notification_prompt');
-    }, 1800);
+    const timer = setTimeout(goNext, 1800);
     return () => clearTimeout(timer);
   }, []);
 
@@ -18,7 +32,7 @@ export const SplashScreen: React.FC = () => {
     <TouchableOpacity
       style={styles.container}
       activeOpacity={1}
-      onPress={() => setCurrentStep('notification_prompt')}
+      onPress={goNext}
     >
       {/* Center Brand Logo (Exact DeliverHire Website Logo) */}
       <View style={styles.centerBox}>

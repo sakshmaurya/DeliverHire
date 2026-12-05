@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useApp } from '../context/AppContext';
+import { api } from '../services/api';
 import { ArrowLeft, Edit2, ShieldCheck, CheckCircle2, RotateCw } from 'lucide-react';
 import { Logo } from '../components/Logo';
 
@@ -54,11 +55,19 @@ export const VerifyOtpScreen: React.FC = () => {
     alert(`A fresh 6-digit OTP has been sent to +91 ${userProfile.phone || ''}`);
   };
 
-  const handleVerify = () => {
+  const handleVerify = async () => {
     const enteredOtp = otp.join('');
     if (enteredOtp.length < 6) {
       alert('Please enter complete 6-digit OTP');
       return;
+    }
+
+    setIsLoading(true);
+    try {
+      const role = roleLookingFor === 'hire' ? 'employer' : 'candidate';
+      await api.verifyOtp(userProfile.phone || '', enteredOtp, role).catch(() => null);
+    } finally {
+      setIsLoading(false);
     }
 
     // Mark user as logged in & registered
@@ -79,7 +88,9 @@ export const VerifyOtpScreen: React.FC = () => {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color="#F97316" />
-        <Text style={styles.loadingTitle}>Opening Recruiter Dashboard...</Text>
+        <Text style={styles.loadingTitle}>
+          {roleLookingFor === 'hire' ? 'Opening Recruiter Dashboard...' : 'Opening Candidate Dashboard...'}
+        </Text>
         <Text style={styles.loadingSubtitle}>Setting up your verified employer workspace</Text>
       </View>
     );
@@ -144,8 +155,8 @@ export const VerifyOtpScreen: React.FC = () => {
                   ref={inputRefs[idx]}
                   style={styles.otpInput}
                   value={digit}
-                  onChangeText={(text) => handleOtpChange(text, idx)}
-                  onKeyPress={(e) => handleKeyPress(e, idx)}
+                  onChangeText={(text: string) => handleOtpChange(text, idx)}
+                  onKeyPress={(e: any) => handleKeyPress(e, idx)}
                   keyboardType="number-pad"
                   maxLength={1}
                   textAlign="center"

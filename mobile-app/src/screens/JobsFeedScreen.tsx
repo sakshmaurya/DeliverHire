@@ -329,7 +329,7 @@ export const JobsFeedScreen: React.FC = () => {
                       <TouchableOpacity
                         activeOpacity={0.7}
                         style={styles.shareBtn}
-                        onPress={(e) => {
+                        onPress={(e: any) => {
                           e.stopPropagation();
                           toggleSaveJob(job.id);
                         }}
@@ -343,7 +343,7 @@ export const JobsFeedScreen: React.FC = () => {
                       <TouchableOpacity
                         activeOpacity={0.7}
                         style={styles.shareBtn}
-                        onPress={(e) => {
+                        onPress={(e: any) => {
                           e.stopPropagation();
                           const text = `*${job.title}* at ${job.company}\nSalary: ${job.salary}\nDeliverHire App: https://deliverhire.com/jobs/${job.id}`;
                           window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
@@ -380,7 +380,7 @@ export const JobsFeedScreen: React.FC = () => {
                 {/* 💬 Chat (WhatsApp) */}
                 <TouchableOpacity
                   style={styles.chatBtn}
-                  onPress={(e) => {
+                  onPress={(e: any) => {
                     e.stopPropagation();
                     chatWhatsapp(job);
                   }}
@@ -393,7 +393,7 @@ export const JobsFeedScreen: React.FC = () => {
                 {/* 📞 Call HR (Yellow Button from Image 6) */}
                 <TouchableOpacity
                   style={styles.callHrBtn}
-                  onPress={(e) => {
+                  onPress={(e: any) => {
                     e.stopPropagation();
                     callHr(job);
                   }}
@@ -534,21 +534,24 @@ const styles = StyleSheet.create({
   searchBarWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F1F5F9',
-    borderRadius: 12,
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1.5,
+    borderColor: '#E2E8F0',
+    borderRadius: 14,
     paddingHorizontal: 14,
-    paddingVertical: 10,
+    minHeight: 50,
     marginHorizontal: 16,
     marginTop: 12,
-    marginBottom: 4,
+    marginBottom: 6,
     gap: 10,
   },
   searchInput: {
     flex: 1,
-    fontSize: 14,
+    height: 44,
+    fontSize: 15,
     color: '#0F172A',
     fontWeight: '500',
-    padding: 0,
+    paddingVertical: 8,
   },
   filterScroll: {
     flexGrow: 0,

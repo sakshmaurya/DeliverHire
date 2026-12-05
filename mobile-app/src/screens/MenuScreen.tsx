@@ -107,7 +107,14 @@ export const MenuScreen: React.FC = () => {
           {/* 6. Logout */}
           <TouchableOpacity
             style={styles.menuItem}
-            onPress={() => setCurrentStep('splash')}
+            onPress={() => {
+              try {
+                window.localStorage?.removeItem('deliverhire_user_profile');
+                window.localStorage?.removeItem('deliverhire_auth_token');
+                window.localStorage?.removeItem('deliverhire_role');
+              } catch {}
+              setCurrentStep('role_select');
+            }}
             activeOpacity={0.7}
           >
             <LogOut size={20} color="#475569" />

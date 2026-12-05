@@ -14,8 +14,32 @@ export const OtpLoginScreen: React.FC = () => {
       alert('Please enter a valid 10-digit mobile number');
       return;
     }
-    if (phone !== userProfile.phone) {
-      updateUserProfile({ phone, name: '', isRegistered: false });
+    const r = roleLookingFor || 'job';
+    try { window.localStorage?.setItem('deliverhire_role', r); } catch {}
+    const savedRaw = typeof window !== 'undefined' && window.localStorage
+      ? window.localStorage.getItem(`deliverhire_profile_${r}_${phone}`)
+      : null;
+    if (savedRaw) {
+      try {
+        const saved = JSON.parse(savedRaw);
+        updateUserProfile({ ...saved, phone });
+      } catch {
+        updateUserProfile({ phone });
+      }
+    } else if (phone !== userProfile.phone) {
+      updateUserProfile({
+        phone,
+        name: '',
+        isRegistered: false,
+        age: undefined,
+        gender: undefined,
+        education: undefined,
+        course: undefined,
+        courseCompletedYear: undefined,
+        experience: undefined,
+        skills: [],
+        resumeName: undefined,
+      });
     } else {
       updateUserProfile({ phone });
     }

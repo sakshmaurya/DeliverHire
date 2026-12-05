@@ -54,8 +54,27 @@ const FAQS = [
   },
 ];
 
-const API_BASE =
-  (import.meta as any).env?.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api/v1';
+const API_BASE = 'https://deliverhr-api.onrender.com/api/v1';
+
+const getSmartReply = (query: string): string => {
+  const q = query.toLowerCase();
+  if (q.includes('plan') || q.includes('price') || q.includes('pricing') || q.includes('gst') || q.includes('invoice')) {
+    return 'You can choose Starter, Silver, or Gold hiring plans from the Employer Dashboard. All prices exclude 18% GST, and downloadable tax invoices are available in Order & Payment History.';
+  }
+  if (q.includes('otp') || q.includes('login') || q.includes('register') || q.includes('account')) {
+    return 'Enter your 10-digit mobile number and verify with the 6-digit OTP (use 123456 in demo mode). New users will complete their basic profile before accessing the dashboard.';
+  }
+  if (q.includes('post') || q.includes('hire') || q.includes('job') || q.includes('salary')) {
+    return 'To post a job, open the Employer Dashboard -> tap "Post a Job", enter the role, city, vacancies, and monthly salary range, then publish. Verified candidates can call or message you directly.';
+  }
+  if (q.includes('resume') || q.includes('cv') || q.includes('profile')) {
+    return 'Go to My Profile -> tap "Upload Resume" to attach your PDF/DOC resume, or tap "Edit" on About Me to update your name, age, education, and city.';
+  }
+  if (q.includes('call') || q.includes('whatsapp') || q.includes('contact') || q.includes('support')) {
+    return 'You can tap "Call HR" or "Chat on WhatsApp" directly on any job card. For billing or account help, call our support team at 08047360560.';
+  }
+  return `Thanks for asking about "${query}"! Our support team has logged your query. You can also call us directly at 08047360560 for instant assistance.`;
+};
 
 export const HelpSupportModal: React.FC<HelpSupportModalProps> = ({
   visible,
@@ -120,7 +139,7 @@ export const HelpSupportModal: React.FC<HelpSupportModalProps> = ({
       {
         id: (Date.now() + 1).toString(),
         sender: 'bot',
-        text: `Thanks! Our Mumbai support team has received your request regarding "${option}". We typically reply within a few minutes.`,
+        text: getSmartReply(option),
         time: nowTime(),
       },
     ]);

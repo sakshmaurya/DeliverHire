@@ -136,6 +136,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const updated = { ...prev, ...data };
       try {
         localStorage.setItem('deliverhire_user_profile', JSON.stringify(updated));
+        if (updated.phone) {
+          const r = roleLookingFor || 'job';
+          localStorage.setItem(`deliverhire_profile_${r}_${updated.phone}`, JSON.stringify(updated));
+        }
       } catch {}
       return updated;
     });

@@ -1,10 +1,13 @@
 package com.lokaljobsrn
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.webkit.GeolocationPermissions
+import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -32,6 +35,16 @@ class MainActivity : AppCompatActivity() {
     super.onCreate(savedInstanceState)
 
     webView = WebView(this).apply {
+      addJavascriptInterface(object {
+        @JavascriptInterface
+        fun requestNotificationPermission() {
+          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            runOnUiThread {
+              requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1001)
+            }
+          }
+        }
+      }, "AndroidBridge")
       settings.javaScriptEnabled = true
       settings.domStorageEnabled = true
       settings.allowFileAccess = true

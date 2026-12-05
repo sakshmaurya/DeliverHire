@@ -226,6 +226,7 @@ export const RecruiterDashboardScreen: React.FC = () => {
   const { userProfile, jobs, setCurrentStep, setCurrentTab, resetOnboarding, setRoleLookingFor } = useApp();
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [showPlanInfoModal, setShowPlanInfoModal] = useState(false);
   const [selectedPostCount, setSelectedPostCount] = useState<number>(1);
   const [activePlanIndex, setActivePlanIndex] = useState<number>(0);
   const [swipeStartX, setSwipeStartX] = useState<number | null>(null);
@@ -613,7 +614,10 @@ export const RecruiterDashboardScreen: React.FC = () => {
 
         {/* Plan footnotes */}
         <View style={styles.planFootnotes}>
-          <TouchableOpacity activeOpacity={0.7}>
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => setShowPlanInfoModal(true)}
+          >
             <Text style={styles.howWorksLink}>See how our plan works?</Text>
           </TouchableOpacity>
           <Text style={styles.gstNote}>*All prices are excluding GST.</Text>
@@ -740,6 +744,67 @@ export const RecruiterDashboardScreen: React.FC = () => {
         visible={isHelpOpen}
         onClose={() => setIsHelpOpen(false)}
       />
+
+      <Modal
+        visible={showPlanInfoModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowPlanInfoModal(false)}
+      >
+        <View style={{ flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.55)', justifyContent: 'center', alignItems: 'center', padding: 20 }}>
+          <View style={{ width: '100%', maxWidth: 400, backgroundColor: '#FFFFFF', borderRadius: 20, padding: 20, gap: 14 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text style={{ fontSize: 18, fontWeight: '800', color: '#0F172A' }}>How DeliverHire Plans Work</Text>
+              <TouchableOpacity onPress={() => setShowPlanInfoModal(false)} style={{ padding: 4 }}>
+                <X size={20} color="#64748B" />
+              </TouchableOpacity>
+            </View>
+
+            <View style={{ gap: 10 }}>
+              <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+                <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ fontSize: 12, fontWeight: '800', color: '#F97316' }}>1</Text>
+                </View>
+                <Text style={{ flex: 1, fontSize: 13, color: '#334155', lineHeight: 19 }}>
+                  <Text style={{ fontWeight: '700', color: '#0F172A' }}>Choose a Plan:</Text> Pick Starter, Silver, or Gold based on your hiring volume.
+                </Text>
+              </View>
+              <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+                <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ fontSize: 12, fontWeight: '800', color: '#F97316' }}>2</Text>
+                </View>
+                <Text style={{ flex: 1, fontSize: 13, color: '#334155', lineHeight: 19 }}>
+                  <Text style={{ fontWeight: '700', color: '#0F172A' }}>Post & Hire:</Text> Publish delivery & staff jobs and get direct calls/applies from verified candidates.
+                </Text>
+              </View>
+              <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+                <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: '#FFF7ED', alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ fontSize: 12, fontWeight: '800', color: '#F97316' }}>3</Text>
+                </View>
+                <Text style={{ flex: 1, fontSize: 13, color: '#334155', lineHeight: 19 }}>
+                  <Text style={{ fontWeight: '700', color: '#0F172A' }}>GST & Invoices:</Text> All plan prices exclude 18% GST. Downloadable tax invoices are available in Order History.
+                </Text>
+              </View>
+            </View>
+
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
+              <TouchableOpacity
+                onPress={() => Linking.openURL('tel:08047360560')}
+                style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 11, borderRadius: 12, borderWidth: 1, borderColor: '#E2E8F0', backgroundColor: '#F8FAFC' }}
+              >
+                <Phone size={15} color="#0F172A" />
+                <Text style={{ fontSize: 13, fontWeight: '700', color: '#0F172A' }}>Call Support</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setShowPlanInfoModal(false)}
+                style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 11, borderRadius: 12, backgroundColor: '#F97316' }}
+              >
+                <Text style={{ fontSize: 13, fontWeight: '800', color: '#FFFFFF' }}>Got it</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
 
       {/* Payment Gateway Checkout Modal */}
       <Modal visible={!!checkoutPlan} transparent animationType="slide" onRequestClose={() => setCheckoutPlan(null)}>

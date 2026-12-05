@@ -7,6 +7,10 @@ export const NotificationModal: React.FC = () => {
   const { currentStep, setCurrentStep } = useApp();
 
   const handleNext = () => {
+    try {
+      window.localStorage?.setItem('deliverhire_notification_prompted', 'true');
+      window.AndroidBridge?.requestNotificationPermission?.();
+    } catch {}
     setCurrentStep('state_select');
   };
 
